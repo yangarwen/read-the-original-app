@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-host="web">
+<head>
+<meta charset="utf-8">
+<title>讀原文</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3c41b">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="讀原文">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-latin.woff2) format("woff2");unicode-range:U+20-22,U+27-29,U+2C-3B,U+3F,U+41-5A,U+61-7A,U+C0-C2,U+C4,U+C7-CF,U+D1-D4,U+D6,U+D9-DD,U+DF-E2,U+E4,U+E7-EF,U+F1-F4,U+F6,U+F9-FD,U+2013-2014,U+2019}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-latin-ext.woff2) format("woff2");unicode-range:U+20,U+10C-10F,U+11A-11B,U+147-148,U+158-159,U+160-161,U+164-165,U+16E-16F,U+17D-17E}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-cyrillic.woff2) format("woff2");unicode-range:U+20,U+401,U+410-44F,U+451}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-A1,U+A3,U+A7,U+AB,U+B0,U+B4,U+B7,U+BB,U+BF-CF,U+D1-D4,U+D6-DD,U+DF-EF,U+F1-F4,U+F6,U+F8-FD,U+FF,U+152-153,U+300-301,U+303,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2191,U+2193}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-latin-ext.woff2) format("woff2");unicode-range:U+20,U+A0,U+10C-10F,U+11A-11B,U+13E,U+147-148,U+158-159,U+160-161,U+164-165,U+16E-16F,U+178,U+17D-17E,U+251,U+259,U+2B2,U+2C7,U+300-301,U+303,U+1E9E,U+2020}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-cyrillic.woff2) format("woff2");unicode-range:U+20,U+A0,U+301,U+400-401,U+40D,U+410-451,U+45D,U+2116}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-cyrillic-ext.woff2) format("woff2");unicode-range:U+20,U+A0}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-extra.woff2) format("woff2");unicode-range:U+2015,U+2021,U+2030,U+2190,U+2192,U+2202,U+2248,U+2260,U+25B3,U+25B6,U+25BC,U+2713}
+</style>
+<style>
+/* 書架和每本書的開頭用那本小說封面的顏色（--c 底色、--on 字色、--e 放在紙上的線）；課文和小說的內頁用原本的淺咖啡色紙。只有一種外觀。 */
+:root {
+  --paper: #e9dcc6; --sheet: #dfcfb4; --ink: #2b2118; --soft: #65523e; --line: #cbb796; --link: #7a4f24; --done: #3f6b3a; --mark: #f2d58a;
+  --c: #f3c41b; --on: #1d1812; --e: #f3c41b;
+  --zh: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --tl: "Source Serif 4", Charter, Georgia, "Times New Roman", serif;
+  --ti: Oswald, "Arial Narrow", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px);
+  --x: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: 100%; background: var(--c); }      /* 往下拉超過頂端時露出的是封面色 */
+body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--zh); overflow-x: clip; -webkit-tap-highlight-color: rgba(43, 33, 24, 0.12); }
+body.lock { overflow: hidden; }
+/* 狀態列後面的顏色跟著那一頁走 */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--t); z-index: 9; background: var(--c); }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+a { color: var(--link); }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.hero :focus-visible, .top :focus-visible, .end :focus-visible { outline-color: var(--on); }
+main:focus { outline: 0; }
+.w { max-width: 46rem; margin-inline: auto; padding-inline: var(--x); }
+.wide { max-width: 68rem; margin-inline: auto; padding-inline: var(--x); }
+.art { display: block; overflow: visible; } symbol { overflow: visible; }
+[lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+[lang="ko"] { font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }      /* 韓文在空格換行 */
+
+/* ---- 開頭的大色塊 ---- */
+.hero { background: var(--c); color: var(--on); padding-top: var(--t); overflow: clip; }
+.hero a { color: inherit; text-decoration: none; }
+.hd { display: flex; align-items: center; gap: 4px; min-height: 52px; }
+.hd h1 { font-size: 20px; line-height: 1.2; font-weight: 700; flex: 1; }
+.hd .back { flex: 1; min-width: 0; }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; font-size: 17px; color: inherit; text-decoration: none; }
+.back svg { width: 12px; height: 20px; flex: none; }
+.back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib { display: inline-grid; place-items: center; min-width: 44px; height: 44px; font-weight: 700; font-size: 16px; color: inherit; border-radius: 10px; }
+.ib svg { width: 22px; height: 22px; }
+.name { font: 600 clamp(38px, 11.4vw, 68px)/1.08 var(--ti); letter-spacing: -0.005em; text-wrap: balance; overflow-wrap: break-word; }
+.name[lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: 800; font-size: clamp(34px, 9.6vw, 58px); line-height: 1.2; }
+.name[lang="ko"] { font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 800; }
+.lg { font-weight: 700; font-size: 18px; }
+.cur { display: grid; grid-template: "t t" "n a" "g g" / minmax(0, 1fr) auto; align-items: end; padding-block: 6px 20px; }
+.cur .ttl { grid-area: t; } .cur .num { grid-area: n; padding-bottom: 14px; } .cur .fig { grid-area: a; margin: 2px calc(var(--x) * -0.5) 14px 0; } .cur .gos { grid-area: g; }
+.cur .art { width: min(57vw, 300px); height: auto; aspect-ratio: 1; }
+.num { position: relative; } .num b { display: block; font: 600 clamp(58px, 17vw, 96px)/1 var(--ti); font-variant-numeric: tabular-nums; }
+.num span { display: block; font-size: 16px; line-height: 1.45; }
+.go { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 9px 16px; border-radius: 12px; background: var(--on); }
+.hero .go, .end .go { color: var(--c); text-decoration: none; }
+.go small { display: block; font-size: 14px; line-height: 1.35; opacity: 0.86; }
+.go strong { display: block; font-size: 18px; line-height: 1.35; }
+.go > span { flex: 1; min-width: 0; }
+.go svg { width: 12px; height: 20px; flex: none; }
+.go + .go { margin-top: 8px; background: none; box-shadow: inset 0 0 0 2px var(--on); color: var(--on); }
+.in.first { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 0 22px; }
+.in.first h2 { font-size: clamp(36px, 10.6vw, 60px); line-height: 1.12; font-weight: 800; text-wrap: balance; }
+.in.first p { margin-top: 12px; font-size: 17px; line-height: 1.55; }
+.in.first .art { width: min(35vw, 250px); height: auto; aspect-ratio: 320 / 460; }
+
+/* ---- 書架 ---- */
+.sh { font-size: 22px; line-height: 1.3; margin: 26px 0 12px; }
+.shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+.book { display: block; color: inherit; text-decoration: none; }
+.cov { display: block; position: relative; aspect-ratio: 0.69; padding: 12px 10px 0 21px; background: var(--c); color: var(--on); border-radius: 3px 8px 8px 3px; overflow: hidden;
+  box-shadow: 0 2px 0 rgba(43, 33, 24, 0.32), 0 7px 14px rgba(43, 33, 24, 0.2); container-type: inline-size; }
+.cov::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 9px; background: rgba(0, 0, 0, 0.17); }
+.cov b, .cov .bt { display: block; position: relative; z-index: 1; }
+.cov b { font-size: 16px; line-height: 1.3; font-weight: 700; }
+.cov .bt { font: 600 22px/1.12 var(--ti); font-size: 13.6cqw; margin-top: 3px; text-wrap: balance; }
+.cov .bt[lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: 800; font-size: 11.4cqw; line-height: 1.25; }
+.cov .bt[lang="ko"] { font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 800; font-size: 17cqw; }
+.cov .art { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; aspect-ratio: 1; }
+.bar { display: block; height: 6px; border-radius: 9px; background: var(--sheet); margin-top: 11px; }
+.bar i { display: block; height: 100%; border-radius: 9px; background: var(--e); min-width: 6px; }
+.book .bn { display: block; font-size: 15px; line-height: 1.4; margin-top: 6px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.soon .cov { filter: saturate(0.55); opacity: 0.72; }
+.tip { margin: 30px 0 0; padding: 16px; background: var(--sheet); border-radius: 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; width: 100%; }
+.tip .ic { width: 56px; height: 56px; border-radius: 13px; overflow: hidden; }
+.tip strong { display: block; font-size: 17px; } .tip span span { display: block; color: var(--soft); font-size: 15px; line-height: 1.45; }
+.home main { padding-bottom: calc(var(--b) + 36px); }
+
+/* ---- 一本書 ---- */
+.bk .in { display: grid; grid-template-columns: minmax(0, 1fr) min(36vw, 230px); gap: 12px; align-items: center; padding-bottom: 14px; }
+.bk .name { font-size: clamp(30px, 8.6vw, 56px); margin-top: 2px; }
+.bk .name[lang="ja"] { font-size: clamp(25px, 6.9vw, 46px); }
+.bk .by { font-size: 15px; line-height: 1.5; margin-top: 8px; }
+.bk .art { width: 100%; height: auto; aspect-ratio: 1; }
+.track { position: relative; height: 10px; border-radius: 9px; background: rgba(128, 128, 128, 0.4); background: color-mix(in srgb, var(--on) 26%, transparent); margin-top: 2px; }
+.track i { display: block; height: 100%; border-radius: 9px; background: var(--on); min-width: 10px; }
+.track em { position: absolute; top: -5px; width: 3px; height: 20px; margin-left: -1px; background: var(--on); border-radius: 2px; }
+.tl { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 1.45; padding: 9px 0 14px; font-variant-numeric: tabular-nums; }
+.tl span + span { text-align: right; }
+.bk .foot { padding-bottom: 18px; }
+.tabs { position: sticky; top: var(--t); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.tabs .w { display: grid; grid-template-columns: 1fr 1fr; }
+.tabs a { display: block; text-align: center; min-height: 50px; padding: 12px 0 8px; color: var(--soft); text-decoration: none; font-weight: 600; border-bottom: 4px solid transparent; }
+.tabs a[aria-current] { color: var(--ink); border-color: var(--e); }
+.note { font-size: 16px; line-height: 1.6; color: var(--soft); padding: 16px 0 4px; }
+.start { display: flex; align-items: center; gap: 10px; padding: 14px 0 2px; font-size: 16px; color: var(--soft); }
+.start select { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); font-size: 16px; }
+.stage { border-bottom: 1px solid var(--line); }
+.stage summary { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 0; cursor: pointer; list-style: none; font-weight: 700; font-size: 18px; line-height: 1.35; }
+.stage summary::-webkit-details-marker { display: none; }
+.stage summary span { flex: 1; min-width: 0; } .stage summary small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
+.stage summary > b { font-weight: 500; font-size: 15px; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stage summary svg { width: 18px; height: 11px; flex: none; color: var(--soft); transition: transform 0.18s; }
+.stage[open] summary svg { transform: rotate(180deg); }
+.rows { list-style: none; margin: 0; padding: 0 0 8px; }
+.rows a { display: grid; grid-template-columns: 26px 3.1em minmax(0, 1fr); gap: 8px; align-items: baseline; min-height: 48px; padding: 11px 0; color: inherit; text-decoration: none; line-height: 1.5; border-top: 1px solid var(--line); border-top-color: color-mix(in srgb, var(--line) 60%, transparent); }
+.rows.novel a { grid-template-columns: 26px 1.7em minmax(0, 1fr); } .rows .no { font-size: 15px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.rows .ck { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); align-self: start; margin-top: 2px; display: grid; place-items: center; }
+.rows .ck svg { width: 12px; height: 12px; color: var(--paper); visibility: hidden; }
+.rows .ok .ck { background: var(--done); border-color: var(--done); } .rows .ok .ck svg { visibility: visible; }
+.rows .now { background: var(--sheet); margin-inline: calc(var(--x) * -1); } .rows .now a { padding-inline: var(--x); }
+.rows .now .ck { border-color: var(--ink); } .rows .now .tt::after { content: "下一課"; margin-left: 8px; font-size: 14px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--c); color: var(--on); white-space: nowrap; }
+.rows.novel .now .tt::after { content: "讀到這裡"; }
+.book-page main { padding-bottom: calc(var(--b) + 48px); min-height: 70vh; }
+
+/* ---- 課文和小說共用的上方列 ---- */
+.top { position: sticky; top: var(--t); z-index: 6; background: var(--c); color: var(--on); }
+.top .w { display: flex; align-items: center; min-height: 48px; }
+.top .back { flex: 1; min-width: 0; }
+.read-line { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--on); transform-origin: 0 50%; transform: scaleX(0); }
+.lt { background: var(--c); color: var(--on); padding: 14px 0 22px; }
+.lt p { font-size: 16px; line-height: 1.5; }
+.lt h1 { font-size: clamp(27px, 7.6vw, 40px); line-height: 1.25; font-weight: 800; margin: 4px 0 8px; text-wrap: balance; }
+.wait { padding: 40px 0; color: var(--soft); text-align: center; }
+.err button, .sheet .plain { min-height: 44px; padding: 8px 18px; margin-top: 12px; border-radius: 10px; background: var(--ink); color: var(--paper); font-weight: 600; }
+
+/* ---- 課文（排版跟課程頁一樣） ---- */
+.les { font-size: var(--fs, 19px); line-height: 1.8; padding-block: 18px 30px; }
+.ja { --zh: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "PingFang TC", "Noto Sans TC", sans-serif; --tl: "Hiragino Sans", "Noto Sans JP", sans-serif; font-family: var(--zh); }
+.ko { --tl: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+.les h2 { font-size: 1.05em; line-height: 1.5; color: var(--link); margin: 30px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.les h2:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.les h3 { font-size: 1em; margin: 22px 0 6px; } .les h4 { font-size: 0.95em; margin: 18px 0 4px; }
+.les p { margin: 8px 0; }
+.les ul, .les ol { margin: 6px 0; padding-left: 1.3em; } .les li { margin: 4px 0; overflow-wrap: anywhere; }
+.les code, .nov code, .sheet code { font-family: var(--tl); font-size: 1.02em; background: var(--sheet); border-radius: 4px; padding: 0 4px; overflow-wrap: break-word; }
+.les pre { background: var(--sheet); border-radius: 8px; padding: 10px 12px; overflow-x: auto; line-height: 1.55; font-size: 0.9em; }
+.ko code { word-break: keep-all; overflow-wrap: break-word; } .kw, .kd { white-space: nowrap; } .ko td[lang] { overflow-wrap: break-word; } .lesson.ko code { display: inline-block; max-width: 100%; line-height: 1.5; vertical-align: baseline; }      /* 不從「-는데」的橫線切斷 */
+.les pre code, .lesson.ko pre code { display: inline; background: none; padding: 0; white-space: pre; }
+.les pre.wrap code { white-space: pre-wrap; overflow-wrap: break-word; }
+.les pre.wrap .seg { display: inline-block; max-width: 100%; }
+.les blockquote { margin: 10px 0; padding: 6px 14px; background: var(--sheet); border-radius: 8px; }
+.les hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+.les .task { list-style: none; margin-left: -1.3em; padding: 4px 0 4px 38px; position: relative; cursor: pointer; }
+.les .task input { position: absolute; left: 0; top: 0.42em; width: 24px; height: 24px; margin: 0; accent-color: var(--done); cursor: pointer; }
+.les details { margin: 12px 0; background: var(--sheet); border-radius: 8px; padding: 4px 12px; }
+.les summary { cursor: pointer; color: var(--link); font-weight: 700; padding: 6px 0; }
+.les details code, .les blockquote code, .les .first code { background: none; padding: 0; }
+.les .first { background: var(--sheet); border-radius: 10px; padding: 10px 14px; font-size: 1.05em; }
+.tbl { overflow-x: auto; margin: 8px 0; -webkit-overflow-scrolling: touch; }
+.tbl table { border-collapse: collapse; min-width: 100%; font-size: 0.9em; line-height: 1.55; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.tbl th { color: var(--link); font-size: 0.85em; white-space: nowrap; }
+a.ref, a.ls { text-decoration: underline dotted; text-underline-offset: 0.2em; white-space: nowrap; }
+
+/* 課文結尾 */
+.end { background: var(--c); color: var(--on); padding: 24px 0 calc(var(--b) + 26px); }
+.end .ok1 { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; border-radius: 12px; font-size: 19px; font-weight: 700; background: var(--on); color: var(--c); }
+.end .ok1 svg { width: 20px; height: 20px; }
+.end .ok1[aria-pressed="true"] { background: none; color: var(--on); box-shadow: inset 0 0 0 2px var(--on); }
+.end .cnt { font-size: 16px; padding: 12px 0 2px; font-variant-numeric: tabular-nums; }
+.end .track { margin: 10px 0 14px; }
+.end .go { margin-top: 0; }
+.end .go.quiet { background: none; box-shadow: inset 0 0 0 2px var(--on); color: var(--on); margin-top: 10px; }
+.end .pv { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; color: inherit; font-size: 16px; }
+
+/* ---- 小說（排版跟閱讀版一樣） ---- */
+.tools { position: sticky; top: calc(var(--t) + 48px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.tools .w { display: flex; gap: 6px; padding-block: 7px; }
+.tools button, .tools select { height: 44px; padding: 0 11px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink); }
+.tools select { flex: 1; min-width: 0; }
+.seg2 { display: flex; flex: none; } .seg2 button { border-radius: 0; margin-left: -1px; }
+.seg2 button:first-child { border-radius: 10px 0 0 10px; margin-left: 0; } .seg2 button:last-child { border-radius: 0 10px 10px 0; }
+.tools [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600; }
+.nov { font-size: var(--fs, 19px); line-height: 1.8; }
+.pre { background: var(--sheet); border-radius: 10px; padding: 4px 14px; margin: 18px 0 0; font-size: 0.92em; }
+.pre > summary { cursor: pointer; font-weight: 700; color: var(--link); padding: 8px 0; min-height: 44px; }
+.pre p, .pre ul { margin: 8px 0; } .pre ul { padding-left: 1.2em; } .pre code { background: none; padding: 0; }
+.pg { padding-block: 26px; border-bottom: 1px solid var(--line); }
+.pg h2 { font-size: 1.35em; line-height: 1.35; margin: 0 0 12px; }
+.pg h2 small { font-size: 0.62em; font-weight: 500; color: var(--soft); margin-right: 0.5em; }
+.pg h3 { font-size: 0.85em; color: var(--link); margin: 28px 0 6px; }
+.pg h3.ti { font-size: 1.25em; color: inherit; margin: 6px 0 12px; }
+.nov [lang]:not([lang="ja"]):not([lang="ko"]), .sheet [lang]:not([lang="ja"]):not([lang="ko"]) { font-family: var(--tl); }
+.pg p { margin: 8px 0; }
+.text p { margin: 0 0 0.7em; font-size: 1.12em; line-height: 1.95; }
+.s { cursor: pointer; border-radius: 3px; }
+.s sup { font: 500 0.55em var(--zh); color: var(--soft); margin: 0 1px 0 3px; line-height: 0; }
+.st { margin: 26px 0 0; }
+.st h4 { font-size: 1.08em; line-height: 1.65; margin: 0 0 4px; overflow-wrap: anywhere; }
+.st h4 i { font: 500 0.75em var(--zh); color: var(--soft); margin-right: 0.45em; }
+.st ul, .sheet ul { margin: 0; padding-left: 1.2em; }
+.st li, .sheet li { margin: 5px 0; overflow-wrap: anywhere; } li::marker { color: var(--soft); }
+.st ol { margin: 6px 0 12px; padding: 1px 0 1px 1.9em; border-left: 3px solid var(--line); } .st ol li { margin: 7px 0; }
+.seen { font-size: 0.8em; color: var(--soft); margin: 4px 0 0; }
+.voc table { font-size: 0.92em; } .voc th, .voc td { padding: 7px 10px 7px 0; }
+.voc td[lang] { font-size: 1.08em; white-space: nowrap; } .voc td:not([lang]):not(:last-child) { min-width: 5em; }
+details.tr { margin: 24px 0 0; background: var(--sheet); border-radius: 10px; padding: 4px 14px; }
+details.tr > summary { cursor: pointer; color: var(--link); font-weight: 700; font-size: 0.9em; padding: 8px 0; min-height: 44px; }
+details.tr p { margin: 6px 0; } details.tr b { font-weight: 500; font-size: 0.8em; color: var(--soft); margin-right: 0.4em; }
+.term { cursor: pointer; text-decoration: underline dotted var(--link) 1.5px; text-underline-offset: 0.25em; }
+.full .notes, .full .s sup, .full .rest .seen, .full .pre { display: none; }
+.full .pg { border-bottom: 0; padding-block: 10px; } .full .pg h2 { font-size: 1.05em; color: var(--soft); margin-bottom: 6px; }
+ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
+.text p[lang="ja"], .st h4 [lang="ja"] { line-height: 2.25; } .nofuri rt { display: none; }
+.nov .ft { padding: 28px 0 calc(var(--b) + 60px); color: var(--soft); font-size: 0.85em; line-height: 1.7; } .nov .ft p { margin: 6px 0; }
+
+/* ---- 從下面拉上來的小頁 ---- */
+.scrim { position: fixed; inset: 0; background: rgba(43, 33, 24, 0.42); z-index: 20; }
+.sheet { position: fixed; inset: auto 0 0; z-index: 21; max-height: 80%; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(43, 33, 24, 0.28); padding-bottom: calc(var(--b) + 24px); font-size: calc(var(--fs, 19px) * 0.95); line-height: 1.75; }
+.sheet.tall { top: calc(var(--t) + 10px); max-height: none; }
+.sh-hd { position: sticky; top: 0; z-index: 1; background: var(--paper); border-bottom: 1px solid var(--line); }
+.sh-hd .w { display: flex; align-items: center; gap: 8px; min-height: 60px; }
+.sh-hd h2 { flex: 1; min-width: 0; font-size: 19px; line-height: 1.3; }
+.sh-hd button { min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--sheet); font-size: 16px; font-weight: 600; flex: none; }
+.sh-hd input:focus-visible { outline-width: 2px; outline-offset: -1px; } .sh-hd input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; font-size: 17px; border: 1px solid var(--line); border-radius: 10px; background: var(--sheet); -webkit-appearance: none; appearance: none; }
+.sheet article { padding: 12px 0; border-bottom: 1px solid var(--line); } .sheet article:last-child { border-bottom: 0; }
+.sheet article h3 { font-size: 1em; color: var(--link); margin-bottom: 4px; }
+.sheet p { margin: 8px 0; } .sheet h4 { font-size: 1.1em; line-height: 1.6; margin: 10px 0 6px; } .sheet h4 i { display: none; } .sheet .st { margin: 0; }
+.sheet code { background: none; padding: 0; }
+.sheet pre, .nov pre { font-family: var(--tl); white-space: pre-wrap; background: var(--sheet); border-radius: 8px; padding: 8px 12px; margin: 8px 0; line-height: 1.6; }
+.hits { font-size: 17px; line-height: 1.55; } .hits h3 { font-size: 16px; color: var(--soft); font-weight: 600; margin: 20px 0 2px; }
+.hits a, .hits button { display: block; width: 100%; text-align: left; padding: 11px 0; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+.hits small { display: block; font-size: 15px; color: var(--soft); overflow-wrap: anywhere; }
+.hits b { font-weight: 600; } mark { background: var(--mark); color: inherit; border-radius: 2px; }
+.set { font-size: 17px; line-height: 1.65; } .set h3 { font-size: 18px; margin: 22px 0 6px; } .set ol { margin: 0; padding-left: 1.5em; } .set li { margin: 5px 0; }
+.size { display: flex; align-items: center; gap: 10px; } .size button { width: 56px; height: 48px; border-radius: 10px; background: var(--sheet); font-weight: 700; flex: none; } .size p { flex: 1; text-align: center; font-size: var(--fs, 19px); line-height: 1.4; margin: 0; }
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--b) + 18px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 18px; min-height: 52px; border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 16px; line-height: 1.45; box-shadow: 0 6px 20px rgba(43, 33, 24, 0.35); }
+.toast button { min-height: 40px; padding: 0 12px; font-weight: 700; color: var(--mark); white-space: nowrap; }
+
+@media (min-width: 700px) {
+  .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+  .cur { grid-template: "t a" 1fr "n a" "g a" / minmax(0, 1fr) 300px; column-gap: 32px; padding-bottom: 28px; } .cur .ttl { align-self: start; } .cur .num { padding-top: 16px; } .cur .fig { margin: 0; } .cur .art { width: 300px; }
+  .bk .in { grid-template-columns: minmax(0, 1fr) 210px; }
+  .in.first { padding-block: 6px 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .stage summary svg { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="art-cs" viewBox="0 0 240 240"><ellipse cx="116" cy="226" rx="98" ry="11" fill="#000" opacity=".22"/>
+<path d="M156 108h24c30 0 32 24 28 44-5 26-18 38-54 38" fill="none" stroke="#ffe9b8" stroke-width="20" stroke-linecap="round"/><path d="M158 184c32 0 41-12 46-34" fill="none" stroke="#e6b45a" stroke-width="8" stroke-linecap="round"/>
+<path d="M46 84h122l-7 134c0 8-108 8-108 0Z" fill="#f7b534"/><path d="M136 84h32l-7 134c0 5-18 6-34 6Z" fill="#d98a16"/><rect x="60" y="112" width="22" height="26" rx="9" fill="#ffd977"/><rect x="92" y="112" width="22" height="26" rx="9" fill="#ffd977"/><rect x="124" y="112" width="22" height="26" rx="9" fill="#eda425"/><rect x="60" y="146" width="22" height="26" rx="9" fill="#ffd977"/><rect x="92" y="146" width="22" height="26" rx="9" fill="#ffd977"/><rect x="124" y="146" width="22" height="26" rx="9" fill="#eda425"/><rect x="60" y="180" width="22" height="26" rx="9" fill="#ffd977"/><rect x="92" y="180" width="22" height="26" rx="9" fill="#ffd977"/><rect x="124" y="180" width="22" height="26" rx="9" fill="#eda425"/>
+<path d="M34 86C20 60 42 42 62 50c6-24 40-26 50-8 16-18 46-8 46 12 24-4 36 20 18 36-2 20-20 20-24 6-6 20-28 18-32 0-8 16-28 14-30-2-6 14-26 14-28-2-8 12-24 10-28-6Z" fill="#fffaf0"/><path d="M158 54c24-4 36 20 18 36-2 20-20 20-24 6-6 20-28 18-32 0-8 16-28 14-30-2-6 14-26 14-28-2-8 12-24 10-28-6 22 4 40-2 58 0 40 4 70-2 66-32Z" fill="#ecd9b8"/>
+<g transform="translate(206 44) rotate(24)" ><ellipse cx="-6" cy="-5" rx="9" ry="4.5" transform="rotate(-28 -6 -5)" fill="#fff5e6" opacity=".85"/><ellipse cx="6" cy="-5" rx="9" ry="4.5" transform="rotate(28 6 -5)" fill="#fff5e6" opacity=".85"/><ellipse cy="3" rx="4.5" ry="8" fill="#1b1712"/><circle cy="-6" r="4" fill="#1b1712"/></g></symbol>
+<symbol id="art-de" viewBox="0 0 240 240"><path d="M44 182L69 182L45 204L8 204z" fill="#11202a"/><path d="M69 182L95 182L83 204L45 204z" fill="#f7f3ea"/><path d="M95 182L120 182L120 204L83 204z" fill="#11202a"/><path d="M120 182L145 182L157 204L120 204z" fill="#f7f3ea"/><path d="M145 182L171 182L195 204L157 204z" fill="#11202a"/><path d="M171 182L196 182L232 204L195 204z" fill="#f7f3ea"/><path d="M8 204L45 204L5 240L-52 240z" fill="#f7f3ea"/><path d="M45 204L83 204L63 240L5 240z" fill="#11202a"/><path d="M83 204L120 204L120 240L63 240z" fill="#f7f3ea"/><path d="M120 204L157 204L177 240L120 240z" fill="#11202a"/><path d="M157 204L195 204L235 240L177 240z" fill="#f7f3ea"/><path d="M195 204L232 204L292 240L235 240z" fill="#11202a"/><ellipse cx="128" cy="206" rx="66" ry="9" fill="#000" opacity=".3"/>
+<g transform="translate(46 6) scale(1.26)"><path d="M28 158h84v-11c-7-5-11-14-11-27 14-26 12-66-16-86l-1-24-15 17C44 32 28 52 14 82c-5 11 1 22 12 20 11-2 16-10 29-12 3 14-13 27-20 44-2 6-2 9-7 13Z" fill="#11202a"/>
+<path d="M101 120c14-26 12-66-16-86l-1-24-6 7c1 9 0 17-3 23 21 18 24 52 6 78-3 12-1 24 6 40h25v-11c-7-5-11-14-11-27Z" fill="#2c4a5c"/><path d="M28 158h84v-11H28z" fill="#0a151c"/><path d="M45 56c5-6 12-7 17-5-3 7-10 10-17 5Z" fill="#f7f3ea"/><circle cx="21" cy="88" r="2.6" fill="#f7f3ea"/></g>
+<ellipse cx="42" cy="226" rx="33" ry="7" fill="#000" opacity=".3"/>
+<path d="M12 226h60c0-13-8-14-13-24-4-8-4-16-3-24h7v-8h-9a18 18 0 1 0-24 0h-9v8h7c1 8 1 16-3 24-5 10-13 11-13 24Z" fill="#f7f3ea"/><path d="M46 140a18 18 0 0 1 8 30h9v8h-7c-1 8-1 16 3 24 5 10 13 11 13 24H50c4-22 2-34 0-48 6-12 6-26-4-38Z" fill="#c9c3b2"/></symbol>
+<symbol id="art-es" viewBox="0 0 240 240"><ellipse cx="122" cy="212" rx="106" ry="13" fill="#000" opacity=".22"/>
+<path d="M26 118C12 100 22 88 46 97c46-14 106-14 152-2 24-10 36 3 22 21 11 26 11 48 1 72 12 18-2 28-25 18-46 12-104 12-152 2-24 10-36-2-21-20-10-24-9-48 3-70Z" fill="#fff6ee"/>
+<path d="M23 188c40-12 68 10 110 0 42-9 68-30 89-68 10 25 9 46-1 68 12 18-2 28-25 18-46 12-104 12-152 2-24 10-36-2-21-20Z" fill="#e8c4c0"/>
+<path d="M46 97c8 11 10 20 8 32M198 95c-8 11-10 20-8 31M44 208c9-10 12-19 10-30M196 206c-9-10-12-18-10-29" fill="none" stroke="#cf9a99" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(150 6) rotate(28)"><path d="M10 0c32 20 36 66 4 108C-16 72-20 24 10 0Z" fill="#ffe3da"/><path d="M10 0c32 20 36 66 4 108 6-36 4-76-4-108Z" fill="#f3b3a8"/><path d="M10 6c6 40 6 82 2 128" fill="none" stroke="#fff6ee" stroke-width="4" stroke-linecap="round"/><path d="M33 44 16 58M-9 56l22 16" stroke="#9d1f3f" stroke-width="3.5"/></g></symbol>
+<symbol id="art-fr" viewBox="0 0 240 240"><ellipse cx="116" cy="212" rx="108" ry="14" fill="#000" opacity=".17"/>
+<g transform="rotate(-9 120 120)"><ellipse cx="118" cy="178" rx="110" ry="25" fill="#0f0d09"/>
+<path d="M62 42c-6 48 3 90-1 134 30 16 86 16 116 0-4-44 5-86-1-134-28-14-86-14-114 0Z" fill="#2a241b"/>
+<path d="M138 33c18 2 30 5 38 9 6 48-3 90 1 134-12 7-26 10-41 11 9-50 12-104 2-154Z" fill="#0f0d09"/>
+<ellipse cx="119" cy="41" rx="57" ry="13" fill="#473e30"/><path d="M79 60c-4 34 2 60-1 82" fill="none" stroke="#7d725f" stroke-width="9" stroke-linecap="round"/>
+<path d="M61 146c30 15 86 15 116 0v30c-30 16-86 16-116 0Z" fill="#c8102e"/><path d="M140 155c14-1 27-5 37-9v30c-11 6-24 10-39 11Z" fill="#8f0a20"/>
+<path d="M8 176c4 30 216 30 220 0-18 14-60 20-110 20S26 190 8 176Z" fill="#383024"/></g>
+<g transform="translate(136 92) rotate(13)"><path d="M3 4h92v58H3z" fill="#000" opacity=".25"/><path d="M0 0h92v56H0z" fill="#fffdf4"/><text x="46" y="29" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="14" text-anchor="middle" fill="#17130c">Arsène Lupin</text><path d="M24 39h44" stroke="#17130c" stroke-width="1.6"/></g></symbol>
+<symbol id="art-icon" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="#f3c41b"/><path d="M150 96h270l92 92v324H300L128 440Z" fill="#d8a60c"/>
+<path d="M300 436v62l-24-20-24 20v-62z" fill="#c8102e"/><path d="M138 78h262a14 14 0 0 1 14 14v340a14 14 0 0 1-14 14H138z" fill="#fffaf0"/><path d="M150 430h256M150 438h258" stroke="#cdbf9f" stroke-width="4"/>
+<path d="M124 62h252a18 18 0 0 1 18 18v338H124a18 18 0 0 1-18-18V80a18 18 0 0 1 18-18Z" fill="#1d1812"/><path d="M124 62h30v356h-30a18 18 0 0 1-18-18V80a18 18 0 0 1 18-18Z" fill="#0b0906"/>
+<path d="M274 142a56 56 0 0 1 28 104l24 104H222l24-104a56 56 0 0 1 28-104Z" fill="#f3c41b"/></symbol>
+<symbol id="art-icon-book" viewBox="100 56 320 460"><path d="M300 436v62l-24-20-24 20v-62z" fill="#c8102e"/><path d="M138 78h262a14 14 0 0 1 14 14v340a14 14 0 0 1-14 14H138z" fill="#fffaf0"/><path d="M150 430h256M150 438h258" stroke="#cdbf9f" stroke-width="4"/><path d="M124 62h252a18 18 0 0 1 18 18v338H124a18 18 0 0 1-18-18V80a18 18 0 0 1 18-18Z" fill="#1d1812"/><path d="M124 62h30v356h-30a18 18 0 0 1-18-18V80a18 18 0 0 1 18-18Z" fill="#0b0906"/><path d="M274 142a56 56 0 0 1 28 104l24 104H222l24-104a56 56 0 0 1 28-104Z" fill="#f3c41b"/></symbol>
+<symbol id="art-it" viewBox="0 0 240 240"><path d="M0 0h62l34 70v136L0 240Z" fill="#123c30"/><path d="M240 0h-62l-34 70v136l96 34Z" fill="#0c2a22"/><path d="M96 70h48v136H96z" fill="#3b8a70"/><path d="M0 240l96-34h48l96 34Z" fill="#2f7560"/>
+<path d="M14 46l24 8v38l-24-4zM14 118l24 0v36l-24 6z" fill="#0c2a22"/><path d="M226 58l-22 8v34l22-4zM226 126h-22v32l22 6z" fill="#f3c41b"/><path d="M215 62v36M215 126v35" stroke="#0c2a22" stroke-width="3"/>
+<circle cx="70" cy="52" r="44" fill="#ffe28a" opacity=".22"/><circle cx="70" cy="52" r="26" fill="#ffe28a" opacity=".4"/><path d="M40 24h32v10" fill="none" stroke="#071c16" stroke-width="5"/><path d="M58 36h24l5 26H53z" fill="#ffe28a"/><path d="M55 34h30l-6-9H61zM53 62h34v5H53z" fill="#071c16"/>
+<path d="M112 210l28 0 52 30h-64Z" fill="#0c2a22" opacity=".65"/>
+<path d="M98 206c0-34 2-58 8-68 4-6 32-6 36 0 6 10 8 34 8 68h-12l-2 20h-12l-1-20h-2l-1 20h-12l-2-20Z" fill="#071c16"/><path d="M132 134c5 0 9 1 10 4 6 10 8 34 8 68h-12l-2 20h-9c3-30 6-62 5-92Z" fill="#16473a"/>
+<circle cx="124" cy="122" r="13" fill="#e9c9a3"/><path d="M111 122a13 13 0 0 1 26 0c-8 4-18 4-26 0Z" fill="#3a2418"/><path d="M100 114c8 7 40 7 48 0-6-2-10-3-12-4-1-14-4-18-12-18s-11 4-12 18c-2 1-6 2-12 4Z" fill="#071c16"/><path d="M112 107c7 3 17 3 24 0v5c-7 3-17 3-24 0Z" fill="#c8102e"/>
+<path d="M146 178h22v18h-22z" fill="#f6f1e0"/><path d="M146 186h22M157 178v18" stroke="#c8102e" stroke-width="2.4"/></symbol>
+<symbol id="art-ja" viewBox="0 0 240 240"><path d="M84 16h142v150H84z" fill="#ffc94d"/><path d="M84 16h142v52H84z" fill="#ffdf8f"/><path d="M94 126h12v36h-12z" fill="#b23a48"/><path d="M107 115h9v47h-9z" fill="#f6efe0"/><path d="M117 125h14v37h-14z" fill="#2f7ea6"/><path d="M132 116h8v46h-8z" fill="#7a4a2b"/><path d="M141 117h13v45h-13z" fill="#f6efe0"/><path d="M155 115h10v47h-10z" fill="#b23a48"/><path d="M166 118h12v44h-12z" fill="#1f5a49"/><path d="M179 123h9v39h-9z" fill="#7a4a2b"/><path d="M189 117h13v45h-13z" fill="#b23a48"/><path d="M203 115h8v47h-8z" fill="#2f7ea6"/>
+<path d="M84 16h142v150H84zM131 16v150M178 16v150M84 68h142" fill="none" stroke="#151c42" stroke-width="7"/>
+<path d="M-600 206h1400v34H-600z" fill="#151c42"/><path d="M-600 206h1400v6H-600z" fill="#3d4c97"/>
+<path d="M28 84h86l-11 122H39z" fill="#dbe8f7" opacity=".42"/><path d="M31 118h80l-8 84H39z" fill="#3b1d14"/><path d="M80 118h31l-8 84H74z" fill="#28110b"/><path d="M31 118h80l-1 13H32z" fill="#6b3a28"/>
+<rect x="44" y="102" width="27" height="27" rx="5" transform="rotate(-14 57 115)" fill="#f4f9ff"/><rect x="75" y="106" width="25" height="25" rx="5" transform="rotate(17 87 118)" fill="#c9dcf0"/>
+<path d="M28 84h86" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="m43 96 9 98" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/></symbol>
+<symbol id="art-ko" viewBox="0 0 240 240"><path d="M120-6 22 208h196Z" fill="#ffe9a8" opacity=".26"/><ellipse cx="120" cy="210" rx="98" ry="21" fill="#ffe9a8"/>
+<path d="M150 206l62 16-22 8-70-18Z" fill="#c9a24f"/><path d="M88 82h64v8H88zM88 82h8v124h-8zM144 82h8v124h-8zM96 98h48v7H96zM96 116h48v7H96zM84 144h76l8 14H78z" fill="#23102f"/><path d="M78 158h90v7H78zM80 165h9v47h-9zM157 165h9v47h-9z" fill="#120719"/>
+<g><path d="M0 0h72c-2 62-14 108-46 146-6 30-4 62 0 94H0Z" fill="#d3203d"/><path d="M18 0h12c0 90-10 160-12 240H8C12 160 20 90 18 0Z" fill="#a3142d"/><path d="M44 0h12c-2 60-14 104-30 142l-6-4C34 98 44 56 44 0Z" fill="#a3142d"/><path d="M16 140c8 6 16 8 24 4l-4 12c-8 3-16 1-24-4Z" fill="#f3c41b"/></g>
+<g transform="matrix(-1 0 0 1 240 0)"><path d="M0 0h72c-2 62-14 108-46 146-6 30-4 62 0 94H0Z" fill="#b81a35"/><path d="M18 0h12c0 90-10 160-12 240H8C12 160 20 90 18 0Z" fill="#a3142d"/><path d="M44 0h12c-2 60-14 104-30 142l-6-4C34 98 44 56 44 0Z" fill="#a3142d"/><path d="M16 140c8 6 16 8 24 4l-4 12c-8 3-16 1-24-4Z" fill="#d9a912"/></g>
+<path d="M0-4h240v18c-10 16-30 16-40 0-10 16-30 16-40 0-10 16-30 16-40 0-10 16-30 16-40 0-10 16-30 16-40 0-10 16-30 16-40 0Z" fill="#e8344f"/></symbol>
+<symbol id="art-ru" viewBox="0 0 240 240"><g transform="translate(9.6 19) scale(.92)"><path d="M66 22h138v204H66z" fill="#8ea6b3" opacity=".35"/><path d="M50 8h144v206c-24 8-46-6-72 2-26 7-48-6-72 1Z" fill="#fff"/><path d="M188 8h6v206c-10 3-19 3-29 1 12-60 20-140 23-207Z" fill="#c5d5dd"/>
+<path d="M50 28h144v7H50zM50 170h144v7H50zM50 196h144v4H50z" fill="#c8102e"/><path d="M56 182l6 7 6-7M68 182l6 7 6-7M80 182l6 7 6-7M92 182l6 7 6-7M104 182l6 7 6-7M116 182l6 7 6-7M128 182l6 7 6-7M140 182l6 7 6-7M152 182l6 7 6-7M164 182l6 7 6-7M176 182l6 7 6-7" fill="none" stroke="#c8102e" stroke-width="2.6"/><path d="M82.4 45.2l6.2 6.2m0-6.2l-6.2 6.2M91.0 45.2l6.2 6.2m0-6.2l-6.2 6.2M73.8 53.8l6.2 6.2m0-6.2l-6.2 6.2M82.4 53.8l6.2 6.2m0-6.2l-6.2 6.2M91.0 53.8l6.2 6.2m0-6.2l-6.2 6.2M99.6 53.8l6.2 6.2m0-6.2l-6.2 6.2M159.8 53.8l6.2 6.2m0-6.2l-6.2 6.2M82.4 62.4l6.2 6.2m0-6.2l-6.2 6.2M91.0 62.4l6.2 6.2m0-6.2l-6.2 6.2M99.6 62.4l6.2 6.2m0-6.2l-6.2 6.2M151.2 62.4l6.2 6.2m0-6.2l-6.2 6.2M159.8 62.4l6.2 6.2m0-6.2l-6.2 6.2M168.4 62.4l6.2 6.2m0-6.2l-6.2 6.2M65.2 71.0l6.2 6.2m0-6.2l-6.2 6.2M73.8 71.0l6.2 6.2m0-6.2l-6.2 6.2M82.4 71.0l6.2 6.2m0-6.2l-6.2 6.2M91.0 71.0l6.2 6.2m0-6.2l-6.2 6.2M99.6 71.0l6.2 6.2m0-6.2l-6.2 6.2M142.6 71.0l6.2 6.2m0-6.2l-6.2 6.2M151.2 71.0l6.2 6.2m0-6.2l-6.2 6.2M168.4 71.0l6.2 6.2m0-6.2l-6.2 6.2M82.4 79.6l6.2 6.2m0-6.2l-6.2 6.2M91.0 79.6l6.2 6.2m0-6.2l-6.2 6.2M99.6 79.6l6.2 6.2m0-6.2l-6.2 6.2M108.2 79.6l6.2 6.2m0-6.2l-6.2 6.2M142.6 79.6l6.2 6.2m0-6.2l-6.2 6.2M151.2 79.6l6.2 6.2m0-6.2l-6.2 6.2M159.8 79.6l6.2 6.2m0-6.2l-6.2 6.2M168.4 79.6l6.2 6.2m0-6.2l-6.2 6.2M82.4 88.2l6.2 6.2m0-6.2l-6.2 6.2M91.0 88.2l6.2 6.2m0-6.2l-6.2 6.2M99.6 88.2l6.2 6.2m0-6.2l-6.2 6.2M108.2 88.2l6.2 6.2m0-6.2l-6.2 6.2M116.8 88.2l6.2 6.2m0-6.2l-6.2 6.2M125.4 88.2l6.2 6.2m0-6.2l-6.2 6.2M134.0 88.2l6.2 6.2m0-6.2l-6.2 6.2M142.6 88.2l6.2 6.2m0-6.2l-6.2 6.2M151.2 88.2l6.2 6.2m0-6.2l-6.2 6.2M168.4 88.2l6.2 6.2m0-6.2l-6.2 6.2M82.4 96.8l6.2 6.2m0-6.2l-6.2 6.2M91.0 96.8l6.2 6.2m0-6.2l-6.2 6.2M99.6 96.8l6.2 6.2m0-6.2l-6.2 6.2M108.2 96.8l6.2 6.2m0-6.2l-6.2 6.2M116.8 96.8l6.2 6.2m0-6.2l-6.2 6.2M125.4 96.8l6.2 6.2m0-6.2l-6.2 6.2M134.0 96.8l6.2 6.2m0-6.2l-6.2 6.2M142.6 96.8l6.2 6.2m0-6.2l-6.2 6.2M151.2 96.8l6.2 6.2m0-6.2l-6.2 6.2M159.8 96.8l6.2 6.2m0-6.2l-6.2 6.2M91.0 105.4l6.2 6.2m0-6.2l-6.2 6.2M99.6 105.4l6.2 6.2m0-6.2l-6.2 6.2M108.2 105.4l6.2 6.2m0-6.2l-6.2 6.2M116.8 105.4l6.2 6.2m0-6.2l-6.2 6.2M125.4 105.4l6.2 6.2m0-6.2l-6.2 6.2M134.0 105.4l6.2 6.2m0-6.2l-6.2 6.2M142.6 105.4l6.2 6.2m0-6.2l-6.2 6.2M151.2 105.4l6.2 6.2m0-6.2l-6.2 6.2M91.0 114.0l6.2 6.2m0-6.2l-6.2 6.2M99.6 114.0l6.2 6.2m0-6.2l-6.2 6.2M108.2 114.0l6.2 6.2m0-6.2l-6.2 6.2M116.8 114.0l6.2 6.2m0-6.2l-6.2 6.2M125.4 114.0l6.2 6.2m0-6.2l-6.2 6.2M134.0 114.0l6.2 6.2m0-6.2l-6.2 6.2M142.6 114.0l6.2 6.2m0-6.2l-6.2 6.2M99.6 122.6l6.2 6.2m0-6.2l-6.2 6.2M108.2 122.6l6.2 6.2m0-6.2l-6.2 6.2M116.8 122.6l6.2 6.2m0-6.2l-6.2 6.2M125.4 122.6l6.2 6.2m0-6.2l-6.2 6.2M134.0 122.6l6.2 6.2m0-6.2l-6.2 6.2M108.2 131.2l6.2 6.2m0-6.2l-6.2 6.2M125.4 131.2l6.2 6.2m0-6.2l-6.2 6.2M108.2 139.8l6.2 6.2m0-6.2l-6.2 6.2M125.4 139.8l6.2 6.2m0-6.2l-6.2 6.2M99.6 148.4l6.2 6.2m0-6.2l-6.2 6.2M108.2 148.4l6.2 6.2m0-6.2l-6.2 6.2M125.4 148.4l6.2 6.2m0-6.2l-6.2 6.2M134.0 148.4l6.2 6.2m0-6.2l-6.2 6.2" stroke="#c8102e" stroke-width="3.1" stroke-linecap="round"/><path d="M54 216v15M62 212v15M70 212v15M78 216v15M86 212v15M94 212v15M102 216v15M110 212v15M118 212v15M126 216v15M134 212v15M142 212v15M150 216v15M158 212v15M166 212v15M174 216v15M182 212v15M190 212v15" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M30 2h184a7 7 0 0 1 0 14H30a7 7 0 0 1 0-14Z" fill="#6d4427"/><path d="M30 2h184a7 7 0 0 1 6 4H24a7 7 0 0 1 6-4Z" fill="#976440"/></g></symbol>
+</svg>
+<div id="app"></div>
+<div id="over" hidden></div>
+<p class="toast" id="toast" role="status" hidden></p>
+<script id="cat" type="application/json"></script>
+<script id="main" type="text/plain">
+{
+  // 一頁的 app：網址後面的 #名稱決定看哪一頁
+  // #home 書架　#es 課程　#es-book 小說目錄　#es-1-05 一課　#es-read 接著讀小說　#es-p3 第 3 段　#es-s12 第 12 句
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const root = document.documentElement, app = $('#app'), over = $('#over'), WEB = root.dataset.host === 'web';
+  const CAT = JSON.parse($('#cat').textContent), BOOK = new Map(CAT.books.map(b => [b.c, b]));
+  for (const b of CAT.books) {
+    b.L = (b.lessons || []).map(([id, st, t, min], i) => ({ id, st, t, min, i })); b.at = new Map(b.L.map(l => [l.id, l]));
+    let n = 0; b.S = (b.secs || []).map(([id, t, k]) => ({ id, t, k, a: n + 1, z: n += k }));
+  }
+  const ICON = {
+    back: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    next: '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="m2 2 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    down: '<svg viewBox="0 0 18 11" aria-hidden="true"><path d="m2 2 7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    ok: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 6.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    find: '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m14.5 14.5 5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+  };
+  const art = (c, cls = 'art') => `<svg class="${cls}" viewBox="0 0 ${c === 'icon-book' ? '320 460' : '240 240'}" aria-hidden="true"><use href="#art-${c}"/></svg>`;
+  const tint = b => `--c:${b.color};--on:${b.on};--e:${b.edge || b.color}`;
+
+  // ---- 進度：每種語言一筆 { d: {課號: 時間，負的是取消}, l: [上次的課, 時間], r: [小說讀到哪, 時間] }
+  // 手機和電腦各改各的也沒關係：合併時每一課都留時間比較新的那一筆
+  const get = (k, d) => { try { const v = JSON.parse(localStorage.getItem('app-' + k)); return v ?? d; } catch (e) { return d; } };
+  const put = (k, v) => { try { localStorage.setItem('app-' + k, JSON.stringify(v)); } catch (e) {} };
+  const P = get('progress', {}), pr = c => P[c] || (P[c] = { d: {} });
+  const newer = (x, y) => !x ? y : !y ? x : y[1] > x[1] ? y : x;
+  const merge = (a, b) => {
+    const d = { ...(a.d || {}) };
+    for (const [k, t] of Object.entries(b.d || {})) if (!(k in d) || Math.abs(t) > Math.abs(d[k])) d[k] = t;
+    const m = { d }, l = newer(a.l, b.l), r = newer(a.r, b.r); if (l) m.l = l; if (r) m.r = r; return m;
+  };
+  const same = (a, b) => { const f = x => JSON.stringify([Object.entries(x.d || {}).sort(), x.l || 0, x.r || 0]); return f(a) === f(b); };
+  const change = (c, fn) => { fn(pr(c)); put('progress', P); push(c); };
+  const isDone = (b, l) => (pr(b.c).d[l.id] || 0) > 0;
+  const setDone = (b, list, on) => change(b.c, p => { const t = Date.now(); for (const l of list) p.d[l.id] = on ? t : -t; });
+  const count = b => b.L.filter(l => isDone(b, l)).length;
+  const left = b => b.L.filter(l => l.i < b.need && !isDone(b, l)).length;          // 開始讀小說以前還剩幾課
+  const nextUp = b => {
+    const l = b.at.get((pr(b.c).l || [])[0]), open = x => !isDone(b, x);
+    return l && open(l) ? l : (l && b.L.slice(l.i + 1).find(open)) || b.L.find(open) || null;
+  };
+  const used = b => { const p = P[b.c]; return p ? Math.max(0, (p.l || [])[1] || 0, (p.r || [])[1] || 0, ...Object.values(p.d).map(Math.abs)) : 0; };
+  const current = () => { const a = CAT.books.filter(b => !b.soon && used(b)).sort((x, y) => used(y) - used(x)); return a[0] || null; };
+  const readAt = b => {                                                               // 小說讀到哪一段
+    const id = (pr(b.c).r || [])[0]; if (!id) return null; const n = Number(id.slice(1));
+    return id[0] === 'p' ? b.S.find(s => s.id === id) : id[0] === 'q' ? b.S.find(s => s.id === 'p0') : b.S.find(s => n >= s.a && n <= s.z);
+  };
+
+  // 放在 Claude 裡時，進度也存進自己的帳號（別人看不到），換手機或電腦會接著
+  let store = null, ready = false; const busy = {}, again = {};
+  async function push(c) {
+    if (!store || !ready) return; if (busy[c]) { again[c] = true; return; }
+    busy[c] = true; try { await store.doc(c).set(JSON.parse(JSON.stringify(pr(c)))); } catch (e) { if (e && e.code === 'unavailable') setTimeout(() => push(c), 4000 + Math.random() * 3000); }
+    busy[c] = false; if (again[c]) { again[c] = false; push(c); }
+  }
+  (async () => {
+    const use = window.claude && window.claude.use; if (!use) return;
+    try {
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]), id = db && user && await user.id(); if (!id) return;
+      store = db.collection('data/users/' + id);
+      store.onSnapshot(snap => {
+        let news = false; const seen = new Set();
+        for (const doc of snap.docs) {
+          if (!BOOK.has(doc.id)) continue; seen.add(doc.id);
+          const theirs = doc.data(), m = merge(pr(doc.id), theirs);
+          if (!same(m, pr(doc.id))) { P[doc.id] = m; news = true; }
+          if (!snap.metadata.fromCache && !same(m, theirs)) { ready = true; push(doc.id); }
+        }
+        if (!snap.metadata.fromCache) { ready = true; for (const c of Object.keys(P)) if (!seen.has(c) && BOOK.has(c) && used(BOOK.get(c))) push(c); }
+        if (news) { put('progress', P); if (view && (view.v === 'home' || view.v === 'book')) { const y = scrollY; VIEW[view.v](view); scrollTo(0, y); } }
+      }, () => { store = null; });
+    } catch (e) {}
+  })();
+
+  // ---- 課文和小說：用到哪種語言才拿
+  const cache = {};
+  const load = name => cache[name] || (cache[name] = (window.openData ? openData(name) : fetch(`data/${name}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).catch(e => { delete cache[name]; throw e; }));
+  const failed = again => { const d = document.createElement('div'); d.className = 'wait err'; d.innerHTML = '<p>拿不到內容，可能是沒有網路。</p><button type="button">再試一次</button>'; $('button', d).onclick = again; return d; };
+
+  // ---- 字的大小
+  let fs = get('fs', 19);
+  const setFs = s => { fs = Math.max(15, Math.min(33, s)); root.style.setProperty('--fs', fs + 'px'); };
+  setFs(fs);
+  const barBottom = () => { const t = $('.tools') || $('.top') || $('.tabs'); return t ? t.getBoundingClientRect().bottom : 0; };
+  const resize = by => {                                                              // 字變大變小，眼睛正在看的那一行留在原地
+    const el = document.elementsFromPoint(innerWidth / 2, barBottom() + 40).map(e => e.closest('.les > *, .st, .text p, .pg > *')).find(Boolean), a = el && el.getBoundingClientRect().top;
+    setFs(fs + by); put('fs', fs); if (el && over.hidden) scrollBy(0, el.getBoundingClientRect().top - a);
+  };
+
+  // ---- 每一頁 ----
+  const VIEW = {
+    home() {
+      const b = current(), shelf = CAT.books.map(x => {
+        const n = x.soon ? 0 : count(x), cov = `<span class="cov"><b>${x.zh}</b><span class="bt" lang="${x.lang}">${esc(x.title)}</span>${art(x.c)}</span>`;
+        return x.soon ? `<div class="book soon" style="${tint(x)}">${cov}<span class="bn">課程製作中</span></div>`
+          : `<a class="book" href="#${x.c}" style="${tint(x)}">${cov}${n ? `<span class="bar"><i style="width:${100 * n / x.L.length}%"></i></span>` : ''}<span class="bn">${n ? `讀完 ${n} / ${x.L.length} 課` : `共 ${x.L.length} 課`}</span></a>`;
+      }).join('');
+      let top;
+      if (!b) top = `<div class="in first"><div><h2>想先讀哪一本？</h2><p>每一本都從第一課教起，上完文法就讀小說原文。</p></div>${art('icon-book')}</div>`;
+      else {
+        const l = nextUp(b), n = count(b), k = left(b), at = readAt(b), novel = b.S.length && (!k || at), gos = [];
+        if (l) gos.push(go(`#${b.c}-${l.id}`, n || pr(b.c).l ? '繼續上課' : '從第一課開始', `${l.id}　${l.t}`));
+        if (novel) gos.push(go(`#${b.c}-read`, at ? '接著讀小說' : '開始讀小說', at ? at.t : b.tzh));
+        if (at && (pr(b.c).r[1] > ((pr(b.c).l || [])[1] || 0))) gos.reverse();                // 上次在讀小說，就把小說放前面
+        top = `<div class="in cur"><a class="ttl" href="#${b.c}"><p class="lg">${b.zh}</p><p class="name" lang="${b.lang}">${esc(b.title)}</p></a>
+          <a class="fig" href="#${b.c}" tabindex="-1" aria-hidden="true">${art(b.c)}</a><p class="num"><b>${n}</b><span>／${b.L.length} 課讀完</span><span>${k ? `再 ${k} 課讀小說` : '可以讀小說了'}</span></p>
+          <div class="gos">${gos.join('')}</div></div>`;
+      }
+      paint(b || { color: '#f3c41b', on: '#1d1812' }, 'home');
+      app.innerHTML = `<header class="hero"><div class="wide"><div class="hd"><h1>讀原文</h1><button type="button" class="ib" data-do="settings">設定</button></div>${top}</div></header>
+        <main class="wide" tabindex="-1"><h2 class="sh">書架</h2><div class="shelf">${shelf}</div>${standalone() ? '' : `<button type="button" class="tip" data-do="settings"><span class="ic">${art('icon', '')}</span><span><strong>存到手機桌面</strong><span>以後點圖示就能打開，看做法</span></span></button>`}</main>`;
+      if (b) load(b.c).catch(() => {});
+    },
+
+    book({ b, tab }) {
+      const n = count(b), k = left(b), l = nextUp(b), at = readAt(b), pct = x => 100 * x / b.L.length;
+      paint(b, 'book-page');
+      const main = tab === 'novel' ? novelList(b, at, k) : lessonList(b, l);
+      const btn = tab === 'novel' ? (b.S.length ? go(`#${b.c}-read`, at ? '接著讀' : '開始讀', at ? at.t : b.S[0].t) : '')
+        : l ? go(`#${b.c}-${l.id}`, n || pr(b.c).l ? '繼續上課' : '從第一課開始', `${l.id}　${l.t}`) : '';
+      app.innerHTML = `<header class="hero bk"><div class="w"><div class="hd"><a class="back" href="#home" data-back>${ICON.back}<span>書架</span></a><button type="button" class="ib" data-do="search" aria-label="搜尋${b.zh}">${ICON.find}</button></div>
+        <div class="in"><div><p class="lg">${b.zh}</p><h1 class="name" lang="${b.lang}">${esc(b.title)}</h1><p class="by">〈${b.tzh}〉<span class="kd">${b.kind}</span><br><span lang="${b.lang}">${esc(b.by)}</span>，${b.year}</p></div>${art(b.c)}</div>
+        <div class="track" aria-hidden="true">${n ? `<i style="width:${pct(n)}%"></i>` : ''}<em style="left:${pct(b.need)}%"></em></div>
+        <p class="tl"><span>讀完 ${n} / ${b.L.length} 課</span><span>${k ? `再 ${k} 課就能讀小說` : '可以讀小說了'}</span></p><div class="foot">${btn}</div></div></header>
+        <nav class="tabs" aria-label="${b.zh}"><div class="w"><a href="#${b.c}"${tab === 'novel' ? '' : ' aria-current="page"'}>課程</a><a href="#${b.c}-book"${tab === 'novel' ? ' aria-current="page"' : ''}>小說</a></div></nav>
+        <main class="w" tabindex="-1">${main}</main>`;
+      load(b.c).catch(() => {});
+      const sel = $('#from'); if (sel) sel.onchange = () => startAt(b, b.at.get(sel.value));
+      $$('.stage').forEach(d => d.addEventListener('toggle', () => { opened[b.c][d.dataset.n] = d.open; }));
+    },
+
+    async lesson({ b, l, via }, back) {
+      const my = turn;
+      paint(b, 'lesson ' + (b.c === 'ja' || b.c === 'ko' ? b.c : ''));
+      if (!via) change(b.c, p => { p.l = [l.id, Date.now()]; });
+      const st = b.stages.find(s => s[0] === l.st);
+      app.innerHTML = `${topBar(b, via ? via.key : '#' + b.c, via ? via.label : b.zh)}
+        <header class="lt"><div class="w"><p>Stage ${l.st}　${esc(st ? st[1] : '')}</p><h1>${esc(l.t)}</h1><p>${l.id}，約 ${l.min} 分鐘</p></div></header>
+        <main class="w les" id="lb" tabindex="-1"><p class="wait">正在打開…</p></main><section class="end" id="end" hidden></section>`;
+      let body; try { body = (await load(b.c)).find(x => x.id === l.id); } catch (e) { if (my === turn) $('#lb').replaceChildren(failed(() => route(true))); return; }
+      if (my !== turn) return;
+      const box = $('#lb'); box.innerHTML = body.html; if (b.c === 'ko') words(box); outside(box); tasks(box, b.c + '-' + l.id);
+      ending(b, l); $('#end').hidden = false;
+      const y = get('place', {})[b.c];
+      if (back) scrollTo(0, spot.get(key) || 0);
+      else if (jump) { const m = markFirst(box, jump); if (m) toElement(m, 60); }
+      else if (!via && y && y[0] === l.id && y[1] > 0.04 && y[1] < 0.96 && !isDone(b, l)) {
+        scrollTo(0, y[1] * (root.scrollHeight - innerHeight));
+        toast('從上次看到的地方開始', '回到開頭', () => scrollTo({ top: 0, behavior: smooth() }));
+      }
+      jump = ''; onScroll = () => {
+        const r = Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight)); $('.read-line').style.transform = `scaleX(${r})`;
+        const p = get('place', {}); p[b.c] = [l.id, Math.round(r * 1000) / 1000]; put('place', p);
+      };
+    },
+
+    async read({ b, at }, back) {
+      const my = turn, off = get('marks-' + b.c, true) === false, full = get('mode-' + b.c, '') === 'full';
+      paint(b, 'reader ' + (b.c === 'ja' || b.c === 'ko' ? b.c : ''));
+      app.classList.toggle('full', full); app.classList.toggle('nofuri', off);
+      app.innerHTML = `${topBar(b, `#${b.c}-book`, b.zh + '小說', '<button type="button" class="ib" data-do="terms">用語</button>')}
+        <div class="tools"><div class="w"><div class="seg2" role="group" aria-label="顯示方式"><button type="button" data-do="mode" data-v="" aria-pressed="${!full}">逐句</button><button type="button" data-do="mode" data-v="full" aria-pressed="${full}">全文</button></div>
+        <select id="sec" aria-label="跳到哪一段">${b.S.map(s => `<option value="${s.id}">${s.id === 'p0' ? '' : s.id.slice(1) + '　'}${esc(s.t)}</option>`).join('')}</select>
+        ${b.marks ? `<button type="button" data-do="marks" aria-pressed="${!off}">${b.marks}</button>` : ''}</div></div>
+        <main class="w nov" id="nb" tabindex="-1"><p class="wait">正在打開…</p></main>`;
+      let d; try { d = await load(b.c + '-novel'); } catch (e) { if (my === turn) $('#nb').replaceChildren(failed(() => route(true))); return; }
+      if (my !== turn) return;
+      const pick = k => d.filter(x => x.kind === k), box = $('#nb');
+      box.innerHTML = pick('pre').map(x => `<details class="pre"><summary>開讀之前</summary>${x.html.replace(/^\s*<summary>.*?<\/summary>/, '')}</details>`).join('') + pick('sec').map(x => x.html).join('') + `<div class="ft">${pick('foot').map(x => x.html).join('')}</div>`;
+      $$('.rest .text p', box).forEach((p, i) => { p.dataset.q = i; }); if (b.c === 'ko') words(box); outside(box);
+      if (off) stress(true);
+      const saved = (pr(b.c).r || [])[0], want = at === 'read' ? saved : at;
+      if (!want && box.firstElementChild.matches('.pre')) box.firstElementChild.open = true;
+      if (back && spot.has(key)) scrollTo(0, spot.get(key)); else if (want) toPlace(want); else scrollTo(0, 0);
+      const sec = $('#sec'); sec.onchange = () => toElement($('#' + sec.value), 14);
+      const note = () => { const e = placeNow(); if (e) change(b.c, p => { if ((p.r || [])[0] !== e) p.r = [e, Date.now()]; }); };
+      onLeave = () => { if (scrollY > 120) note(); };
+      onScroll = () => { const s = $$('.pg').filter(x => x.getBoundingClientRect().top <= barBottom() + 24).pop(); if (s) sec.value = s.id; clearTimeout(noteT); noteT = setTimeout(() => { if (my === turn && scrollY > 120) note(); }, 2500); };
+      onScroll();
+    }
+  };
+
+  // ---- 零件
+  // 中文句子和表格裡的韓文：一個詞留在同一行（標了 lang 的整句韓文由 CSS 在空格換行）
+  const words = box => {
+    $$('td, th', box).forEach(c => { if (/[\uac00-\ud7a3]/.test(c.textContent) && !/[\u3400-\u9fff]/.test(c.textContent)) c.lang = 'ko'; });
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), re = /[\uac00-\ud7a3]{2,9}/g, all = [];
+    while (w.nextNode()) if (/[\uac00-\ud7a3]{2}/.test(w.currentNode.data) && !w.currentNode.parentElement.closest('code, pre, [lang]')) all.push(w.currentNode);
+    for (const n of all) {
+      const f = document.createDocumentFragment(); let at = 0;
+      for (const m of n.data.matchAll(re)) { const s = document.createElement('span'); s.className = 'kw'; s.textContent = m[0]; f.append(n.data.slice(at, m.index), s); at = m.index + m[0].length; }
+      f.append(n.data.slice(at)); n.replaceWith(f);
+    }
+  };
+  const go = (href, small, big, cls = '') => `<a class="go ${cls}" href="${href}"><span><small>${small}</small><strong>${esc(big)}</strong></span>${ICON.next}</a>`;
+  const topBar = (b, href, label, more = '') => `<div class="top"><div class="w"><a class="back" href="${href}" data-back>${ICON.back}<span>${esc(label)}</span></a>${more}
+    <button type="button" class="ib" data-do="small" aria-label="字變小">A−</button><button type="button" class="ib" data-do="big" aria-label="字變大">A+</button><button type="button" class="ib" data-do="search" aria-label="搜尋${b.zh}">${ICON.find}</button></div><i class="read-line"></i></div>`;
+  const paint = (b, cls) => {
+    root.style.setProperty('--c', b.color); root.style.setProperty('--on', b.on); root.style.setProperty('--e', b.edge || b.color); app.className = cls; app.removeAttribute('style');
+    $('meta[name="theme-color"]').content = b.color;
+  };
+  const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const tasks = (box, id) => $$('li > input[type="checkbox"], li > p > input[type="checkbox"]', box).forEach((c, i) => {        // 今日任務可以打勾，記在這台裝置
+    const li = c.closest('li'), on = get('tasks', {})[id] || []; li.classList.add('task'); c.disabled = false; c.checked = on.includes(i); c.setAttribute('aria-label', li.textContent.trim().slice(0, 60));
+    li.addEventListener('click', e => { if (e.target.closest('a, details')) return; if (e.target !== c) c.checked = !c.checked; const all = get('tasks', {}), s = new Set(all[id] || []); if (c.checked) s.add(i); else s.delete(i); if (s.size) all[id] = [...s]; else delete all[id]; put('tasks', all); });
+  });
+  const outside = box => $$('a[href^="http"]', box).forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+  const toElement = (el, gap = 14, soft) => { if (el) scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - barBottom() - gap), behavior: soft ? smooth() : 'auto' }); };
+
+  const opened = {};
+  function lessonList(b, now) {
+    const o = opened[b.c] || (opened[b.c] = {}), at = now ? now.st : -1;
+    return `<label class="start" for="from">已經上過前面的？<select id="from"><option value="">從哪一課開始</option>${b.stages.map(([n, name]) => `<optgroup label="Stage ${n}　${esc(name)}">${b.L.filter(l => l.st === n).map(l => `<option value="${l.id}">${l.id}　${esc(l.t)}</option>`).join('')}</optgroup>`).join('')}</select></label>`
+      + b.stages.map(([n, name]) => {
+        const rows = b.L.filter(l => l.st === n), dn = rows.filter(l => isDone(b, l)).length; if (!rows.length) return '';
+        return `<details class="stage" data-n="${n}"${(n in o ? o[n] : n === at) ? ' open' : ''}><summary><span><small>Stage ${n}</small>${esc(name)}</span><b>${dn} / ${rows.length}</b>${ICON.down}</summary><ol class="rows">${rows.map(l =>
+          `<li class="${isDone(b, l) ? 'ok' : ''}${now === l ? ' now' : ''}"><a href="#${b.c}-${l.id}"><span class="ck">${ICON.ok}</span><span class="no">${l.id}</span><span class="tt">${esc(l.t)}</span></a></li>`).join('')}</ol></details>`;
+      }).join('');
+  }
+  function novelList(b, at, k) {
+    if (!b.S.length) return `<p class="note">${b.elsewhere ? `這本小說的原文只能自己看，不放在公開的網址。<a href="${b.elsewhere}" target="_blank" rel="noopener">在 Claude 裡打開閱讀版</a>` : '小說的閱讀版還在做。'}</p>`;
+    const i = at ? b.S.indexOf(at) : -1;
+    return `<p class="note">${k ? `${b.when}再開始讀，會比較順。想先看看也可以。` : '每一句都有拆解和翻譯，慢慢讀。'}</p><ol class="rows novel">${b.S.map((s, j) =>
+      `<li class="${j < i ? 'ok' : ''}${j === i ? ' now' : ''}"><a href="#${b.c}-${s.id}"><span class="ck">${ICON.ok}</span><span class="no">${s.id === 'p0' ? '' : s.id.slice(1)}</span><span class="tt">${esc(s.t)}</span></a></li>`).join('')}</ol>`;
+  }
+  function startAt(b, l) {
+    if (!l) return; const before = pr(b.c).l, list = b.L.slice(0, l.i).filter(x => !isDone(b, x));
+    if (list.length) setDone(b, list, true); change(b.c, p => { p.l = [l.id, Date.now()]; });
+    opened[b.c] = {}; route(true);
+    toast(list.length ? `前面 ${list.length} 課記成讀完，從 ${l.id} 開始` : `從 ${l.id} 開始`, '復原', () => { setDone(b, list, false); change(b.c, p => { p.l = [before ? before[0] : b.L[0].id, Date.now()]; }); opened[b.c] = {}; route(true); });
+  }
+  function ending(b, l) {
+    const d = isDone(b, l), n = count(b), k = left(b), nx = b.L[l.i + 1], pv = b.L[l.i - 1], novel = b.S.length > 0;
+    const next = nx ? go(`#${b.c}-${nx.id}`, '下一課', `${nx.id}　${nx.t}`, d ? '' : 'quiet') : '', read = d && !k && novel ? go(`#${b.c}-read`, '可以讀小說了', b.tzh) : '';
+    $('#end').innerHTML = `<div class="w"><button type="button" class="ok1" data-do="done" aria-pressed="${d}">${d ? ICON.ok + '讀完了' : '讀完了'}</button>
+      <div role="status">${d ? `<p class="cnt">讀完 ${n} / ${b.L.length} 課${novel ? (k ? `，再 ${k} 課就能讀小說` : '，可以讀小說了') : ''}</p><div class="track" aria-hidden="true"><i style="width:${100 * n / b.L.length}%"></i><em style="left:${100 * b.need / b.L.length}%"></em></div>` : ''}</div>
+      ${l.i + 1 === b.need && read ? read + (nx ? go(`#${b.c}-${nx.id}`, '下一課', `${nx.id}　${nx.t}`, 'quiet') : '') : next}${pv ? `<a class="pv" href="#${b.c}-${pv.id}">上一課：${pv.id}　${esc(pv.t)}</a>` : ''}</div>`;
+  }
+
+  // ---- 小說：現在讀到哪
+  const isFull = () => app.classList.contains('full');
+  const sentence = n => $('#s' + n) || $(`.st[data-has~="${n}"]`);
+  const placeNow = () => {
+    let hit = null; const y = barBottom() + 30;
+    for (const e of $$(isFull() ? '.pg, .pg .s, .rest .text p' : '.pg, .st, .rest .text p')) { if (e.getBoundingClientRect().top > y) break; hit = e; }
+    return hit && (hit.dataset.q !== undefined ? 'q' + hit.dataset.q : hit.matches('.s') ? 's' + hit.dataset.n : hit.id);
+  };
+  const toPlace = (id, soft) => {
+    const n = id.slice(1), el = id[0] === 'q' ? $(`.rest .text p[data-q="${n}"]`) : id[0] === 's' ? (isFull() ? $(`.s[data-n="${n}"]`) : sentence(n)) : $('#' + id);
+    toElement(el, 14, soft);
+  };
+  let taken = [];                                                                     // 俄文的重音記號：只拿掉書的原文裡的
+  const stress = off => {
+    if (off) { taken = []; for (const el of $$('.text, .st h4')) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.includes('\u0301')) taken.push([w.currentNode, w.currentNode.data]); } }
+    for (const [node, text] of taken) node.data = off ? text.replaceAll('\u0301', '') : text;
+  };
+
+  // ---- 從下面拉上來的小頁
+  let opener = null;
+  function sheet(title, inner, tall) {
+    if (over.hidden) opener = document.activeElement;
+    over.innerHTML = `<div class="scrim" data-do="shut"></div><section class="sheet${tall ? ' tall' : ''} ${app.classList.contains('nofuri') ? 'nofuri' : ''} ${['ja', 'ko'].find(k => app.classList.contains(k)) || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-hd"><div class="w">${tall ? '<input id="q" type="search" enterkeyhint="search" autocomplete="off">' : `<h2>${esc(title)}</h2>`}<button type="button" data-do="shut" id="shut">關閉</button></div></div><div class="w" id="shb"></div></section>`;
+    if (typeof inner === 'string') $('#shb').innerHTML = inner; else $('#shb').replaceChildren(...inner);
+    over.hidden = false; app.inert = true; document.body.classList.add('lock'); ($('#q') || $('#shut')).focus({ preventScroll: true });
+  }
+  function shut() { if (over.hidden) return; over.hidden = true; over.innerHTML = ''; app.inert = false; document.body.classList.remove('lock'); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; }
+  function openSentence(n) {
+    const st = sentence(n); if (!st) return; const c = st.cloneNode(true); c.removeAttribute('id');
+    const d = document.createElement('details'); d.className = 'tr'; d.innerHTML = '<summary>看翻譯</summary><p></p>'; $('p', d).textContent = st.dataset.zh;
+    const parts = [c, d];
+    if (isFull()) { const b = document.createElement('button'); b.type = 'button'; b.className = 'plain'; b.textContent = '到逐句拆解看這一句'; b.onclick = () => { shut(); setMode(''); toElement(st); }; parts.push(b); }
+    sheet('第 ' + st.dataset.no + ' 句', parts);
+  }
+  async function openTerm(id) { const t = (await load(view.b.c + '-novel')).find(x => x.kind === 'term' && x.id === id); if (t) sheet(t.name, `<article>${t.html}</article>`); }
+  function setMode(v) {
+    const at = placeNow(), moved = scrollY > 120; app.classList.toggle('full', v === 'full'); put('mode-' + view.b.c, v);
+    $$('[data-do="mode"]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)); if (moved && at) toPlace(at);
+  }
+  function settings() {
+    const steps = WEB ? ['用 Safari 打開這一頁。', '點「分享」（看不到就先點「⋯」），選「加入主畫面」。', '從圖示打開一次，輸入密碼，等書架出現。之後沒有網路也能看。']
+      : ['用 Safari 打開這一頁，登入 Claude。', '點「分享」（看不到就先點「⋯」），選「加入主畫面」。', '名字下面如果有「網頁 App」的開關，先關掉，再點「加入」。這樣點圖示會直接回到這一頁。'];
+    sheet('設定', `<div class="set"><h3>存到手機桌面</h3><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>${WEB ? '' : '<p>打開的時候要有網路。</p>'}
+      <h3>字的大小</h3><div class="size"><button type="button" data-do="small" aria-label="字變小">A−</button><p>慢慢讀，讀得懂</p><button type="button" data-do="big" aria-label="字變大">A+</button></div>
+      <h3>讀書進度</h3><p>${store ? '存在你的 Claude 帳號裡，手機和電腦看到的一樣，別人看不到。' : '存在這台裝置上。'}</p><p>課文更新到 ${CAT.date}。</p></div>`);
+  }
+
+  // ---- 搜尋：課文、小說、用語；不管大小寫和重音符號
+  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
+  const text = h => h.replace(/<rt>.*?<\/rt>/g, '').replace(/<\/(p|li|h\d|tr|td|th|pre|div)>|<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  const clip = (t, q) => {
+    let f = ''; const map = []; for (let i = 0; i < t.length; i++) for (const ch of flat(t[i])) { f += ch; map.push(i); }
+    const k = f.indexOf(q); if (k < 0) return esc(t.slice(0, 70)); const a = map[k], z = map[Math.min(map.length - 1, k + q.length - 1)] + 1, s = Math.max(0, a - 16);
+    return (s ? '…' : '') + esc(t.slice(s, a)) + '<mark>' + esc(t.slice(a, z)) + '</mark>' + esc(t.slice(z, z + 60)) + (z + 60 < t.length ? '…' : '');
+  };
+  const index = {};
+  async function indexOf(b) {
+    if (index[b.c]) return index[b.c];
+    const [les, nov] = await Promise.all([load(b.c), b.S.length ? load(b.c + '-novel') : []]);
+    const box = document.createElement('template'), A = les.map(x => { const l = b.at.get(x.id), t = text(x.html); return { l, head: flat(`${x.id} ${l.t} ${x.tags}`), t, f: flat(t) }; }), N = [], T = [];
+    for (const x of nov) {
+      if (x.kind === 'term') { const t = text(x.html); T.push({ id: x.id, name: x.name, t, f: flat(x.name + ' ' + t) }); }
+      if (x.kind !== 'sec') continue; box.innerHTML = x.html;
+      for (const s of box.content.querySelectorAll('.st')) { const own = text($('h4 span', s).innerHTML), t = own + ' ' + text($('ul', s).innerHTML) + ' ' + s.dataset.zh; N.push({ to: s.id, no: `第 ${s.dataset.no} 句`, own, t, f: flat(t) }); }
+      for (const r of box.content.querySelectorAll('.voc tbody tr')) { const t = [...r.cells].map(c => text(c.innerHTML)).filter(Boolean).join('　'); N.push({ to: x.id, no: '生字', own: t, t, f: flat(t) }); }
+    }
+    return index[b.c] = { A, N, T };
+  }
+  let jump = '';
+  function search(b) {
+    sheet('搜尋', '<div class="hits" id="hits"></div>', true); const q = $('#q'), out = $('#hits'); q.placeholder = `在${b.zh}的課程和小說裡找`; q.setAttribute('aria-label', q.placeholder); let t = 0;
+    const run = async () => {
+      const f = flat(q.value.trim()); if (!f) { out.innerHTML = '<p>可以打中文、原文或課號，例如「過去式」「1-05」。</p>'; return; }
+      let x; try { x = await indexOf(b); } catch (e) { out.replaceChildren(failed(run)); return; } if (flat(q.value.trim()) !== f || !out.isConnected) return;
+      const has = i => i.f.includes(f), A1 = x.A.filter(i => i.head.includes(f)), A2 = x.A.filter(i => !i.head.includes(f) && has(i)), N = x.N.filter(has), T = x.T.filter(has), more = (n, k) => n > k ? `<p>還有 ${n - k} 筆，多打幾個字會更準。</p>` : '';
+      const A = [...A1, ...A2];
+      out.innerHTML = (T.length ? `<h3>文法用語</h3>${T.slice(0, 5).map(i => `<button type="button" data-do="term" data-t="${esc(i.id)}"><b>${esc(i.name)}</b><small>${clip(i.t, f)}</small></button>`).join('')}` : '')
+        + (A.length ? `<h3>課程 ${A.length} 筆</h3>${A.slice(0, 30).map(i => `<a href="#${b.c}-${i.l.id}" data-q="${esc(i.f.includes(f) ? f : '')}"><b>${i.l.id}　${esc(i.l.t)}</b><small>${clip(i.t, f)}</small></a>`).join('')}${more(A.length, 30)}` : '')
+        + (N.length ? `<h3>小說 ${N.length} 筆</h3>${N.slice(0, 30).map(i => `<a href="#${b.c}-${i.to}"><b>${i.no}</b><small>${clip(flat(i.own).includes(f) ? i.own : i.t, f)}</small></a>`).join('')}${more(N.length, 30)}` : '')
+        || `<p>找不到「${esc(q.value.trim())}」。</p>`;
+    };
+    q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 220); }); q.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); run(); q.blur(); } }); run();
+  }
+  const markFirst = (box, q) => {
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const n = w.currentNode, t = n.data; let f = ''; const map = []; for (let i = 0; i < t.length; i++) for (const ch of flat(t[i])) { f += ch; map.push(i); }
+      const k = f.indexOf(q); if (k < 0) continue; const r = document.createRange(); r.setStart(n, map[k]); r.setEnd(n, map[k + q.length - 1] + 1); const m = document.createElement('mark'); r.surroundContents(m);
+      const d = m.closest('details'); if (d) d.open = true; return m; }
+    return null;
+  };
+
+  let toastT = 0;
+  function toast(msg, label, fn) {
+    const t = $('#toast'); t.innerHTML = `<span>${esc(msg)}</span>${label ? `<button type="button">${esc(label)}</button>` : ''}`; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 7000);
+    if (label) $('button', t).onclick = () => { t.hidden = true; fn(); };
+  }
+
+  // ---- 換頁
+  let view = null, key = '', turn = 0, onScroll = null, onLeave = null, noteT = 0, peek = null; const spot = new Map(), trail = [];
+  function parse() {
+    const m = /^#([a-z]{2})(?:-([A-Za-z0-9-]+))?$/.exec(location.hash), b = m && BOOK.get(m[1]); if (!b || b.soon) return { v: 'home' };
+    const r = m[2]; if (!r) return { v: 'book', b, tab: 'lessons' }; if (r === 'book') return { v: 'book', b, tab: 'novel' };
+    if (b.at.has(r)) return { v: 'lesson', b, l: b.at.get(r) }; if (b.S.length && /^(read|[ps]\d+)$/.test(r)) return { v: 'read', b, at: r };
+    return { v: 'book', b, tab: /^(read|[ps]\d+)$/.test(r) ? 'novel' : 'lessons' };
+  }
+  function route(redo) {
+    if (view && redo !== true) spot.set(key, lastY);
+    if (onLeave && redo !== true) onLeave(); onLeave = onScroll = null; clearTimeout(noteT);
+    const from = view; view = parse(); key = location.hash || '#home'; turn++; shut(); $('#toast').hidden = true;
+    const back = redo === true ? false : trail[trail.length - 2] === key; if (redo !== true) { if (back) trail.pop(); else if (trail[trail.length - 1] !== key) trail.push(key); }
+    if (view.v === 'lesson' && peek) view.via = peek; peek = null;
+    const y = scrollY, flip = from && view.v === 'book' && from.v === 'book' && from.b === view.b;
+    VIEW[view.v](view, back);
+    if (redo === true && view.v === 'book') scrollTo(0, y);
+    else if (flip) { const t = $('.tabs'), top = t.getBoundingClientRect().top + scrollY; scrollTo(0, Math.min(y, top)); }        // 換「課程／小說」時停在原處
+    else if (view.v === 'home' || view.v === 'book') scrollTo(0, back || (from && from.v !== 'home' && from.v !== 'book') ? spot.get(key) || 0 : 0);
+    else if (!back) scrollTo(0, 0);
+    lastY = scrollY; if (from && redo !== true) $('main').focus({ preventScroll: true });
+  }
+  let lastY = 0, tick = 0;
+  addEventListener('scroll', () => { lastY = scrollY; if (!tick) tick = setTimeout(() => { tick = 0; if (onScroll) onScroll(); }, 120); }, { passive: true });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  addEventListener('hashchange', () => route());
+  document.addEventListener('visibilitychange', () => { if (document.hidden && onLeave) onLeave(); });
+
+  // ---- 按鈕
+  const DO = {
+    settings, shut, search: () => search(view.b), small: () => resize(-2), big: () => resize(2),
+    done() { const { b, l } = view, on = !isDone(b, l); setDone(b, [l], on); if (on) { const p = get('place', {}); delete p[b.c]; put('place', p); } ending(b, l); $('#end .ok1').focus({ preventScroll: true }); },
+    mode: el => setMode(el.dataset.v),
+    marks(el) { const off = el.getAttribute('aria-pressed') === 'true'; el.setAttribute('aria-pressed', !off); app.classList.toggle('nofuri', off); put('marks-' + view.b.c, !off); stress(off); },
+    async terms() { const d = await load(view.b.c + '-novel').catch(() => []); sheet('文法用語', d.filter(x => x.kind === 'term').map(x => `<article>${x.html}</article>`).join('')); },
+    term: el => openTerm(el.dataset.t)
+  };
+  document.addEventListener('click', e => {
+    const d = e.target.closest('[data-do]'); if (d) { DO[d.dataset.do](d); return; }
+    const a = e.target.closest('a[href^="#"]');
+    if (a) {
+      const to = a.getAttribute('href');
+      if (a.matches('.ref, .ls')) peek = { key: view.v === 'read' ? `#${view.b.c}-read` : key, label: view.v === 'read' ? '回到小說' : '回到 ' + (view.l ? view.l.id : view.b.zh) };
+      if (a.dataset.q) jump = a.dataset.q;
+      const inRead = view.v === 'read' && a.closest('.hits'); if (over.contains(a)) shut();
+      if (a.hasAttribute('data-back') && trail[trail.length - 2] === to) {                // 回上一頁；瀏覽器沒有動作的話就直接換過去
+        e.preventDefault(); const was = turn; history.back(); setTimeout(() => { if (turn === was) location.hash = to; }, 350); return;
+      }
+      if (to === key) { if (jump) route(true); else if (inRead) toPlace(to.slice(4)); }
+      return;
+    }
+    const t = e.target.closest('.term'), s = e.target.closest('.s'); if (t) openTerm(t.dataset.t); else if (s && !over.contains(s)) openSentence(s.dataset.n);
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.s, .term')) { e.preventDefault(); e.target.click(); } });
+
+  route();
+  // 重新載入時外框會把頁面捲回上次的高度。第一眼是書架的話留在最上面，直到有人碰它
+  if (view.v === 'home') {
+    const hold = () => { if (view.v === 'home' && scrollY) scrollTo(0, 0); }, free = () => removeEventListener('scroll', hold);
+    addEventListener('scroll', hold); hold(); setTimeout(free, 3000); for (const e of ['pointerdown', 'touchstart', 'wheel', 'keydown']) addEventListener(e, free, { once: true, passive: true });
+  }
+  // 自己的網址才有：把整個 app 存在手機裡，沒有網路也能打開；有新課文時問要不要更新
+  if (WEB && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(reg => {
+    const offer = w => toast('有新的課文', '更新', () => w.postMessage('go'));
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) offer(w); }); });
+    let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; });
+  }).catch(() => {});
+}
+</script>
+<form id="lock" hidden>
+<svg width="84" height="84" aria-hidden="true"><use href="#art-icon"/></svg>
+<h1>讀原文</h1>
+<label for="pw">第一次打開要輸入密碼，之後這支手機會記住</label>
+<input id="pw" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+<button id="pwgo">打開</button>
+<p id="pwmsg" role="alert"></p>
+</form>
+<style>
+#lock { max-width: 340px; margin: 0 auto; padding: 18vh 20px 40px; text-align: center; font: 17px/1.6 -apple-system, "PingFang TC", sans-serif; color: #1d1812; }
+#lock[hidden] { display: none; }
+#lock h1 { font-size: 28px; margin: 12px 0 20px; }
+#lock label { display: block; margin-bottom: 12px; }
+#lock input, #lock button { display: block; width: 100%; box-sizing: border-box; min-height: 50px; border-radius: 10px; font: inherit; text-align: center; }
+#lock input { border: 1px solid #8a7558; background: #fffaf0; color: #1d1812; }
+#lock button { margin-top: 12px; border: 0; background: #1d1812; color: #fff; font-weight: 700; }
+#lock button:disabled { opacity: .6; }
+#lock p { min-height: 1.6em; margin-top: 12px; color: #9d1f3f; }
+</style>
+<script>
+{
+  // 密碼 → 解開私鑰 → 解開這一版的內容鑰匙 → 解開書目和課文。這台裝置只記住私鑰，不記密碼
+  const L = {"salt":"HKCeZU8m0nAT0O4S3FCPwA==","iter":600000,"iv":"uyopF7tXPS4ubzD9","wrapped":"Ztuk15c5RGLCkIMAdxvm1ZVda3knWzeYyXE/hbko5SRb78KtzQ4XaLMZUh3zvx3J7LzDVtO+OCxrByZEG4pKKn2TTcKGGc6J4I5UkM7GZECW2zEiiyWVL1g7i0Nq4ozzp1LKLiXHB4M0+zieIA95E0XpuXtXnU51dZJ4QNY0V7rOfYEr2E4rfjNUKhfIe+9RYe4d0ff+GfKfHalQb1EmpRN7gZJAVGl+1yrX/rREATp/cbYoEmFZyztE2UzckL1e6dLbAw7sjMDp64dEcNSMWzV0e2ONIFLuxYxmZQE8SBtrp8ZFwf6zCWe29ct8NNZSsUbNqam3Gys2xmHtTmNtmtJ5AL+uL47lhrK6A+B8xm4oUTtpi21XEc0GQGzd9DF6Kl0IBmp9Ss3e1v5v5Qm/pxuGwDFPHmC6PtoJMiIjEc1TW5pAiM/xtPLXsalt0lNitzNL5PWLNUwDMN/Ds8jXw/KNPVqMGnIiOXcM+hVCvmrRg4mgSFUE/FK5VOWwlfzsRLl/QIfnVSIlhEV8bedM/hCg/KuTTxzUJXSusfRP04KK3yzD1NozxicOXe68NDH1dPPs2bPzfpMlUG2ndKHzWOdlZaIFRyjwbQjKWfUHNq3mZE0K5jmXZZbdalGA5IUDQBm5j8wK4z6UBq+zwU9tFss5hlJd72sCcWTFJTLlRBbTvKL+g/G2iQgHvwyfBLaKyOPUz6PuMJJTg07I6ygPUNvNOuqTFTFCHc3uY6U3vA64Q/kWjwZC1WLbaHuFAl4hxebGmr0grl3YazVvN4dHhaFjhbm7mSvdIyDb8j9RzHkfblvL8tcfanToYuPTAqLXzsuQTlYbqxbRg+bYgd1HlgKxwQgaCiF9K42FjC7GyoccR1Euw7Q/beAoH3ZpE+MBYS0yOOtZbSgGIJg+L3itfmAXDMun6daUQAt2xe0LMwgL6RCJCdowgUjs+WWJSZxNzoO78Qzz/jiLwzxykL3XFXLXDCSe4pCDjVLNKNEBRjamhXzGJ1TUXmms4gfM31rjxOYMOCbbL2RVGK1/l3noeauDM8jRjMKGd0TWra3YyrXe5UWyxbbyxKt1oboj0PyA/jO1LnzUKOyjKbuBZW4ncZc3oANW6xQl3CUWxc80hjGSB5mkAmzjTeJFiT5kzfm8qPGuh6n9CmlrX/vdcCpM65uR8O+lxrsv//lQ2DqXspZL6XJiQ2jgwBD31uPOJ20ySYk7nC6WhL/HFqRvo51x9b2MAoRxAMPgbNaMc+R1R3M0cmO+2K6l1s8Okszmgu+MPeL4FptbdvoCqTwlzE7TImy/DlKMGp8x84a4i0bO3rTduBUd8IBSMVTMRnyRHSzIe0BO0ELubt6tfOXmvxjOE/FOuekMN34nTMdzsk0OVmZ3DnC4TOKliuMgUGPjpbjzrY7D5/mN8o2eWycI24TJBI6ONA/vJawzlZ4ityZLG0wXVWY55xzplrfUQzmp6qt8jWsSAvr7LX3uhL8TN9EA24t2QOIpvsw7o+xUDt45WpsT+gjf7cUZfQ7sKx/tL/TcWdmFbY5TjZVGxOmbx2beOPKOSdQtKi4vUx3HiGQWP/6BXAC6BfbY+WuwUe7m0g+DVP9rteEjeg2Mlh3YE9LBzaUT3dz7ePxMvheMgqi5HZ43ly7cAqTnnyR//0KeRyfgvGzlTkhZeSVk/XfQRq5AW+ghsgOZWBCU2+obsmJjfFqsqvt+OOtNNy/wirh2s3jy/Fy97XgDUjTtLiVovpzvN8gcCnbBnvPEc9pdhdyw7iF3LI/1PgRzKVycF8MAlSJDWh/roQdxaY/282F+Wt6smf6ykm/sK5toQqvVpkyWQiHO91n6oObcQr7Oh5EK4nxiqaZQzKYieR3cNw+ir0CBpAlRTHXNYrsCBL7Dmlb0SnKMWgIJvSfJQ32LQcnzXse8NtYfEHliOJOp4ckV3GZ6IAG6XYAtP11nbcO5Xb8513bn1mNOrYxfKS3VUM9LFSV34iHL+iUHNEbSR/UyCY54lGqoeI9Mgs1F5rB40Imb+ifgS1zvZWAXm4wZIavZagRme557Ybuljp0ZQIfUysZjow0X74l4zYu+2wJZd1gSwj8vVAtzUcrNv+umSPSvYzYCG1LNpucxiHSmKjY3LH9iGcvZNA2pRCksC6s671T5zix0b9RAIbFZlo4hfz32OCtnVEEnvPPE/SXgUiLHngcYfeAZWOvvSNDaVDC1EAL3ufV55mc1/v57kVrd+ezhIajNocBVwRhTJtijVGm2Ad5rOGH33BkZ/kQsiNjup7zcte3G01Tk6ROdgmbBe0VFCvwDTb5C6STeAairpIhoYgp+IsDM82xuXTxz4JNdUJzG+Hpe2xeOSWrNasSFdhrsuWVIc+J8zSCu7yhq9BSDb6o2bLet6bqYAXjqx9xW2Q4fmPBK","key":"MDnBDmUDXygoVbEDJdushVatSGH5BQqLPIEWac/koJ4/PxULffTs7EP6ei44lkQnUwJH/sBN3lpQEbqXzlRHrS+xJI2n6DfShfpWYfmNe6+HwjDUFeMdKp8Bp/l87Fy5Eo6Vbwfi6qiQx3/P4Addkj/8nHwcSPh5nN/yI80gU/8+4EofEIvoTI+wfYvEw4qYa+NR7/ZuSnd/Oc5zAjleB31O3kfhgmq1IYne05a7qnBLbYvX+P7g+oxDZX2E7p/WIxa7/KCbW0KDmGbU6ALK6+a0/JxA8xKS+wE/cJAhQg4YVvtIecGOsy17sID1nWsYk9Esl7VGZocgNL12HdG6IRum/cl8vDyodoVpe8k0jKBX4mRdJ/oOjUlPOfk8+Gor+pPbwlV29nBnTizulLiTh6Bpa7xMkhFDuQWZF5+1PYBdWoxJgNpWAx/FJ2jFdvVt/ix9Gg/fqSLmqmW0uS8Cc9+tbQvAHCvHGGXNrya48xvGa/HS/lThc+JRNSSZnY0/","files":{"cat":"data/d6a09d476822.bin","cs-novel":"data/b2a1264762b7.bin","cs":"data/c55db0901864.bin","de":"data/6ab4b64e4f9c.bin","es-novel":"data/c55a8f21edc2.bin","es":"data/2208e75a9361.bin","fr-novel":"data/1333ba897a7f.bin","fr":"data/7e9ae3741996.bin","it-novel":"data/dca8a84eaf6e.bin","it":"data/5e83c11135af.bin","ja-novel":"data/1ad06138d257.bin","ja":"data/c1cd9e0113ca.bin","ko":"data/70f9d972fe77.bin","ru-novel":"data/cd566cdd0db5.bin","ru":"data/ceef29096ba9.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
+  const say = t => { $('#pwmsg').textContent = t; };
+  const contentKey = async pk => S.importKey('raw', await S.decrypt(OAEP, await S.importKey('pkcs8', pk, OAEP, false, ['decrypt']), un(L.key)), 'AES-GCM', false, ['decrypt']);
+  const fromPassword = async pw => {
+    const base = await S.importKey('raw', new TextEncoder().encode(pw.toLowerCase().replace(/[^a-z0-9]/g, '')), 'PBKDF2', false, ['deriveKey']);
+    const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un(L.salt), iterations: L.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: un(L.iv) }, k, un(L.wrapped)));
+  };
+  const start = async key => {
+    window.openData = async name => {
+      const r = await fetch(L.files[name]); if (!r.ok) throw new Error(r.status);
+      const d = new Uint8Array(await r.arrayBuffer()), z = await S.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12), additionalData: new TextEncoder().encode(name) }, key, d.slice(12));
+      return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    };
+    const cat = await window.openData('cat'); $('#cat').textContent = JSON.stringify(cat); $('#lock').remove();
+    const s = document.createElement('script'); s.textContent = $('#main').textContent; document.body.append(s);
+  };
+  const ask = t => { $('#lock').hidden = false; say(t || ''); };
+  $('#lock').addEventListener('submit', async e => {
+    e.preventDefault(); $('#pwgo').disabled = true; say('');
+    let pk; try { pk = await fromPassword($('#pw').value); } catch (x) { say('密碼不對，再檢查一次。'); $('#pwgo').disabled = false; return; }
+    try { await start(await contentKey(pk)); try { localStorage.setItem(KEEP, btoa(String.fromCharCode(...pk))); } catch (x) {} }
+    catch (x) { say('內容載入失敗。確認有網路，再按一次。'); if ($('#pwgo')) $('#pwgo').disabled = false; }
+  });
+  (async () => {
+    if (!window.DecompressionStream || !S) { ask('這支手機的系統太舊，請更新到 iOS 16.4 以上。'); $('#pwgo').disabled = true; return; }
+    let kept; try { kept = localStorage.getItem(KEEP); } catch (x) {}
+    if (!kept) return ask();
+    let key; try { key = await contentKey(un(kept)); } catch (x) { return ask('密碼換過了，請輸入新的密碼。'); }
+    try { await start(key); } catch (x) { ask('內容載入失敗。確認有網路，再重新打開。'); }
+  })();
+}
+</script>
+</body>
+</html>
