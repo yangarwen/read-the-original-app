@@ -26,6 +26,7 @@
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-macron.woff2) format("woff2");unicode-range:U+100-103,U+112-115,U+12A-12D,U+14C-14F,U+16A-16D,U+232-233}
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-romanian.woff2) format("woff2");unicode-range:U+15E-15F,U+162-163,U+218-21B}
 @font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-romanian.woff2) format("woff2");unicode-range:U+102-103,U+218-21B}
+@font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:300 900;font-display:swap;src:url(hebrew.woff2) format("woff2");unicode-range:U+591-5F4,U+25CC}
 </style>
 <style>
 /* 書架和每本書的開頭用那本小說封面的顏色（--c 底色、--on 字色、--e 放在紙上的線）；課文和小說的內頁用原本的淺咖啡色紙。只有一種外觀。 */
@@ -57,6 +58,7 @@ main:focus { outline: 0; }
 .wide { max-width: 68rem; margin-inline: auto; padding-inline: var(--x); }
 .art { display: block; overflow: visible; } symbol { overflow: visible; }
 [lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; }
+[lang="he"] { font-family: "Frank Ruhl Libre", "Arial Hebrew", "Times New Roman", serif; }
 [lang="ko"] { font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }      /* 韓文在空格換行 */
 
 /* ---- 開頭的大色塊 ---- */
@@ -72,6 +74,7 @@ main:focus { outline: 0; }
 .ib svg { width: 22px; height: 22px; }
 .name { font: 600 clamp(38px, 11.4vw, 68px)/1.08 var(--ti); letter-spacing: -0.005em; text-wrap: balance; overflow-wrap: break-word; }
 .name[lang="ja"] { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; font-weight: 800; font-size: clamp(34px, 9.6vw, 58px); line-height: 1.2; }
+.name[lang="he"], .cov .bt[lang="he"] { font-family: "Frank Ruhl Libre", "Arial Hebrew", serif; font-weight: 900; }
 .name[lang="ko"] { font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-weight: 800; }
 .lg { font-weight: 700; font-size: 18px; }
 .cur { display: grid; grid-template: "t t" "n a" "g g" / minmax(0, 1fr) auto; align-items: end; padding-block: 6px 20px; }
@@ -218,7 +221,7 @@ a.ref, a.ls { text-decoration: underline dotted; text-underline-offset: 0.2em; w
 .pg h2 small { font-size: 0.62em; font-weight: 500; color: var(--soft); margin-right: 0.5em; }
 .pg h3 { font-size: 0.85em; color: var(--link); margin: 28px 0 6px; }
 .pg h3.ti { font-size: 1.25em; color: inherit; margin: 6px 0 12px; }
-.nov [lang]:not([lang="ja"]):not([lang="ko"]), .sheet [lang]:not([lang="ja"]):not([lang="ko"]) { font-family: var(--tl); }
+.nov [lang]:not([lang="ja"]):not([lang="ko"]):not([lang="he"]), .sheet [lang]:not([lang="ja"]):not([lang="ko"]):not([lang="he"]) { font-family: var(--tl); }
 .pg p { margin: 8px 0; }
 .text p { margin: 0 0 0.7em; font-size: 1.12em; line-height: 1.95; }
 .s { cursor: pointer; border-radius: 3px; }
@@ -272,6 +275,21 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
   .in.first { padding-block: 6px 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .stage summary svg { transition: none; } }
+
+/* ---- 希伯來文：從右往左、靠右；母音符號在字母下面，字放大一點、行距加高（方向在 course-page/rtl.js 和 reader/build.py 就標好了） */
+bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
+.he code[dir="rtl"] { font-family: "Frank Ruhl Libre", "Arial Hebrew", "Times New Roman", serif; font-size: 1.12em; }
+.he main bdi[lang="he"], .sheet.he bdi[lang="he"] { font-size: 1.12em; } .he main .ln bdi[lang="he"], .he code bdi[lang="he"], .he [dir="rtl"] bdi[lang="he"] { font-size: 1em; }
+.he .one { white-space: nowrap; }
+.lesson.he pre { overflow-x: hidden; line-height: 1.9; font-size: 1em; } .lesson.he pre code { display: block; white-space: pre-wrap; }
+.he .ln { display: block; min-height: 1em; white-space: pre-wrap; overflow-wrap: break-word; unicode-bidi: isolate; } .he .ln[dir="rtl"] { text-align: right; font-size: 1.15em; line-height: 2; }
+.he p[dir="rtl"], .he td[dir="rtl"], .he pre[dir="rtl"], .he h3.ti { text-align: right; }
+.he td[dir="rtl"] { font-size: 1.2em; line-height: 1.8; } .he td[dir="rtl"] code { font-size: 1em; } .he td .src { font-family: var(--zh); font-size: 0.7em; color: var(--soft); white-space: nowrap; }
+.he .text p[dir="rtl"] { font-size: 1.25em; line-height: 2; }
+.he .st h4 span[dir="rtl"] { display: block; text-align: right; font-size: 1.15em; line-height: 1.8; }
+.nk { color: var(--link); } .he p.nk { margin: 2px 0 8px; font-size: 1.15em; line-height: 2; } .nofuri .nk { display: none; }
+.he .voc td[lang] { white-space: normal; padding-left: 8px; } .he .voc th:first-child { text-align: right; padding-left: 8px; }
+.he.full [data-do="marks"] { display: none; }      /* 標母音的那一行在逐句拆解裡，全文沒有 */
 </style>
 </head>
 <body>
@@ -299,6 +317,14 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
 <path d="M61 146c30 15 86 15 116 0v30c-30 16-86 16-116 0Z" fill="#c8102e"/><path d="M140 155c14-1 27-5 37-9v30c-11 6-24 10-39 11Z" fill="#8f0a20"/>
 <path d="M8 176c4 30 216 30 220 0-18 14-60 20-110 20S26 190 8 176Z" fill="#383024"/></g>
 <g transform="translate(136 92) rotate(13)"><path d="M3 4h92v58H3z" fill="#000" opacity=".25"/><path d="M0 0h92v56H0z" fill="#fffdf4"/><text x="46" y="29" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="14" text-anchor="middle" fill="#17130c">Arsène Lupin</text><path d="M24 39h44" stroke="#17130c" stroke-width="1.6"/></g></symbol>
+<symbol id="art-he" viewBox="0 0 240 240"><path d="M0 0h240v240H0z" fill="#66702a"/><path d="M150 0h90v240h-90z" fill="#39401a"/><path d="M162 14h78v226h-78z" fill="#8a4a24"/><path d="M174 30h66v88h-66zM174 134h66v106h-66z" fill="#6f3818"/><circle cx="170" cy="128" r="6" fill="#ffd45c"/>
+<path d="M18 240c0-40 16-62 44-70h32c28 8 44 30 44 70Z" fill="#a8412f"/><path d="M96 170c26 9 42 30 42 70h-22c0-30-6-52-20-70Z" fill="#8a3324"/>
+<path d="M62 150h32v26c-8 12-24 12-32 0Z" fill="#d9ab7c"/>
+<path d="M30 112c0-46 18-74 48-74s50 28 50 74c0 30-6 52-16 66-8-6-12-14-14-22H58c-2 8-6 16-14 22-10-14-14-36-14-66Z" fill="#f6ecd4"/><path d="M96 42c20 10 32 34 32 70 0 30-6 52-16 66-8-6-12-14-14-22 16-26 18-76-2-114Z" fill="#dccda8"/>
+<path d="M48 104c0-26 12-40 31-40s31 14 31 40c0 32-14 54-31 54s-31-22-31-54Z" fill="#edc598"/><path d="M48 98c4-22 14-34 31-34s27 12 31 34c-10-14-20-20-31-20s-21 6-31 20Z" fill="#3a2418"/>
+<path d="M56 108c5 5 13 5 18 0M85 108c5 5 13 5 18 0" fill="none" stroke="#3a2418" stroke-width="3.4" stroke-linecap="round"/><path d="M55 99c5-4 12-5 18-3M86 96c6-2 13-1 18 3" fill="none" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/>
+<path d="M79 108v16h6" fill="none" stroke="#c4925f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M70 138c6 4 13 4 19 0" fill="none" stroke="#a8412f" stroke-width="4" stroke-linecap="round"/>
+<path d="M112 226c6-26 16-44 32-56l14 14c-12 12-18 28-20 56h-26Z" fill="#a8412f"/><path d="M142 172c4-10 10-16 18-22l22-12c5-2 8 3 4 7l-12 9 18-3c6 0 6 7 1 8l-16 5 12 2c5 1 4 7-1 7l-18 1c-4 6-8 10-14 12Z" fill="#edc598"/></symbol>
 <symbol id="art-home" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="#1b2559"/><path d="M392 0h56v132l-28-24-28 24Z" fill="#e0314b"/>
 <path d="M126 100h158v22c-34 3-46 11-46 40v196c0 22 8 30 32 30h20c46 0 66-22 78-78h22l-8 104H126v-22c30-3 42-11 42-40V162c0-29-12-37-42-40Z" fill="#fff3df"/></symbol>
 <symbol id="art-icon" viewBox="0 0 512 512"><path d="M0 0h512v512H0z" fill="#f3c41b"/><path d="M150 96h270l92 92v324H300L128 440Z" fill="#d8a60c"/>
@@ -353,6 +379,9 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
   // #home 書架　#es 課程　#es-book 小說目錄　#es-1-05 一課　#es-read 接著讀小說　#es-p3 第 3 段　#es-s12 第 12 句
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  // 中文裡夾著的希伯來文（從右往左）包成 <bdi>，前後的標點才不會跑位；課文和小說本文在 course-page、reader 就包好了
+  const bd = s => esc(s).replace(/\x01?[\u0591-\u05F4](?:[\u0591-\u05F4\x01\x02]|&#3[49];|[ ,.\-–]+(?=\x01?[\u0591-\u05F4]))*/g, m => `<bdi lang="he" dir="rtl">${m}</bdi>`);
+  const own = c => ['ja', 'ko', 'he'].includes(c) ? c : '';                           // 這幾種文字有自己的版面規則
   const root = document.documentElement, app = $('#app'), over = $('#over'), WEB = root.dataset.host === 'web';
   const CAT = JSON.parse($('#cat').textContent), BOOK = new Map(CAT.books.map(b => [b.c, b]));
   for (const b of CAT.books) {
@@ -470,7 +499,7 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
       const btn = tab === 'novel' ? (b.S.length ? go(`#${b.c}-read`, at ? '接著讀' : '開始讀', at ? at.t : b.S[0].t) : '')
         : l ? go(`#${b.c}-${l.id}`, n || pr(b.c).l ? '繼續上課' : '從第一課開始', `${l.id}　${l.t}`) : '';
       app.innerHTML = `<header class="hero bk"><div class="w"><div class="hd"><a class="back" href="#home" data-back>${ICON.back}<span>書架</span></a><button type="button" class="ib" data-do="search" aria-label="搜尋${b.zh}">${ICON.find}</button></div>
-        <div class="in"><div><p class="lg">${b.zh}</p><h1 class="name" lang="${b.lang}">${esc(b.title)}</h1><p class="by">〈${b.tzh}〉<span class="kd">${b.kind}</span><br><span lang="${b.lang}">${esc(b.by)}</span>，${b.year}</p></div>${art(b.c)}</div>
+        <div class="in"><div><p class="lg">${b.zh}</p><h1 class="name" lang="${b.lang}">${esc(b.title)}</h1><p class="by">〈${b.tzh}〉<span class="kd">${b.kind}</span><br><bdi lang="${b.lang}">${esc(b.by)}</bdi>，${b.year}</p></div>${art(b.c)}</div>
         <div class="track" aria-hidden="true">${n ? `<i style="width:${pct(n)}%"></i>` : ''}<em style="left:${pct(b.need)}%"></em></div>
         <p class="tl"><span>讀完 ${n} / ${b.L.length} 課</span><span>${k ? `再 ${k} 課就能讀小說` : '可以讀小說了'}</span></p><div class="foot">${btn}</div></div></header>
         <nav class="tabs" aria-label="${b.zh}"><div class="w"><a href="#${b.c}"${tab === 'novel' ? '' : ' aria-current="page"'}>課程</a><a href="#${b.c}-book"${tab === 'novel' ? ' aria-current="page"' : ''}>小說</a></div></nav>
@@ -482,11 +511,11 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
 
     async lesson({ b, l, via }, back) {
       const my = turn;
-      paint(b, 'lesson ' + (b.c === 'ja' || b.c === 'ko' ? b.c : ''));
+      paint(b, 'lesson ' + own(b.c));
       if (!via) change(b.c, p => { p.l = [l.id, Date.now()]; });
       const st = b.stages.find(s => s[0] === l.st);
       app.innerHTML = `${topBar(b, via ? via.key : '#' + b.c, via ? via.label : b.zh)}
-        <header class="lt"><div class="w"><p>Stage ${l.st}　${esc(st ? st[1] : '')}</p><h1>${esc(l.t)}</h1><p>${l.id}，約 ${l.min} 分鐘</p></div></header>
+        <header class="lt"><div class="w"><p>Stage ${l.st}　${bd(st ? st[1] : '')}</p><h1>${bd(l.t)}</h1><p>${l.id}，約 ${l.min} 分鐘</p></div></header>
         <main class="w les" id="lb" tabindex="-1"><p class="wait">正在打開…</p></main><section class="end" id="end" hidden></section>`;
       let body; try { body = (await load(b.c)).find(x => x.id === l.id); } catch (e) { if (my === turn) $('#lb').replaceChildren(failed(() => route(true))); return; }
       if (my !== turn) return;
@@ -507,7 +536,7 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
 
     async read({ b, at }, back) {
       const my = turn, off = get('marks-' + b.c, true) === false, full = get('mode-' + b.c, '') === 'full';
-      paint(b, 'reader ' + (b.c === 'ja' || b.c === 'ko' ? b.c : ''));
+      paint(b, 'reader ' + own(b.c));
       app.classList.toggle('full', full); app.classList.toggle('nofuri', off);
       app.innerHTML = `${topBar(b, `#${b.c}-book`, b.zh + '小說', '<button type="button" class="ib" data-do="terms">用語</button>')}
         <div class="tools"><div class="w"><div class="seg2" role="group" aria-label="顯示方式"><button type="button" data-do="mode" data-v="" aria-pressed="${!full}">逐句</button><button type="button" data-do="mode" data-v="full" aria-pressed="${full}">全文</button></div>
@@ -543,7 +572,7 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
       f.append(n.data.slice(at)); n.replaceWith(f);
     }
   };
-  const go = (href, small, big, cls = '') => `<a class="go ${cls}" href="${href}"><span><small>${small}</small><strong>${esc(big)}</strong></span>${ICON.next}</a>`;
+  const go = (href, small, big, cls = '') => `<a class="go ${cls}" href="${href}"><span><small>${small}</small><strong>${bd(big)}</strong></span>${ICON.next}</a>`;
   const topBar = (b, href, label, more = '') => `<div class="top"><div class="w"><a class="back" href="${href}" data-back>${ICON.back}<span>${esc(label)}</span></a>${more}
     <button type="button" class="ib" data-do="small" aria-label="字變小">A−</button><button type="button" class="ib" data-do="big" aria-label="字變大">A+</button><button type="button" class="ib" data-do="search" aria-label="搜尋${b.zh}">${ICON.find}</button></div><i class="read-line"></i></div>`;
   const paint = (b, cls) => {
@@ -565,15 +594,15 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
     return `<label class="start" for="from">已經上過前面的？<select id="from"><option value="">從哪一課開始</option>${b.stages.map(([n, name]) => `<optgroup label="Stage ${n}　${esc(name)}">${b.L.filter(l => l.st === n).map(l => `<option value="${l.id}">${l.id}　${esc(l.t)}</option>`).join('')}</optgroup>`).join('')}</select></label>`
       + b.stages.map(([n, name]) => {
         const rows = b.L.filter(l => l.st === n), dn = rows.filter(l => isDone(b, l)).length; if (!rows.length) return '';
-        return `<details class="stage" data-n="${n}"${(n in o ? o[n] : n === at) ? ' open' : ''}><summary><span><small>Stage ${n}</small>${esc(name)}</span><b>${dn} / ${rows.length}</b>${ICON.down}</summary><ol class="rows">${rows.map(l =>
-          `<li class="${isDone(b, l) ? 'ok' : ''}${now === l ? ' now' : ''}"><a href="#${b.c}-${l.id}"><span class="ck">${ICON.ok}</span><span class="no">${l.id}</span><span class="tt">${esc(l.t)}</span></a></li>`).join('')}</ol></details>`;
+        return `<details class="stage" data-n="${n}"${(n in o ? o[n] : n === at) ? ' open' : ''}><summary><span><small>Stage ${n}</small>${bd(name)}</span><b>${dn} / ${rows.length}</b>${ICON.down}</summary><ol class="rows">${rows.map(l =>
+          `<li class="${isDone(b, l) ? 'ok' : ''}${now === l ? ' now' : ''}"><a href="#${b.c}-${l.id}"><span class="ck">${ICON.ok}</span><span class="no">${l.id}</span><span class="tt">${bd(l.t)}</span></a></li>`).join('')}</ol></details>`;
       }).join('');
   }
   function novelList(b, at, k) {
     if (!b.S.length) return `<p class="note">${b.elsewhere ? `這本小說的原文只能自己看，不放在公開的網址。<a href="${b.elsewhere}" target="_blank" rel="noopener">在 Claude 裡打開閱讀版</a>` : '小說的閱讀版還在做。'}</p>`;
     const i = at ? b.S.indexOf(at) : -1;
     return `<p class="note">${k ? `${b.when}再開始讀，會比較順。想先看看也可以。` : '每一句都有拆解和翻譯，慢慢讀。'}</p><ol class="rows novel">${b.S.map((s, j) =>
-      `<li class="${j < i ? 'ok' : ''}${j === i ? ' now' : ''}"><a href="#${b.c}-${s.id}"><span class="ck">${ICON.ok}</span><span class="no">${s.id === 'p0' ? '' : s.id.slice(1)}</span><span class="tt">${esc(s.t)}</span></a></li>`).join('')}</ol>`;
+      `<li class="${j < i ? 'ok' : ''}${j === i ? ' now' : ''}"><a href="#${b.c}-${s.id}"><span class="ck">${ICON.ok}</span><span class="no">${s.id === 'p0' ? '' : s.id.slice(1)}</span><span class="tt">${bd(s.t)}</span></a></li>`).join('')}</ol>`;
   }
   function startAt(b, l) {
     if (!l) return; const before = pr(b.c).l, list = b.L.slice(0, l.i).filter(x => !isDone(b, x));
@@ -586,7 +615,7 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
     const next = nx ? go(`#${b.c}-${nx.id}`, '下一課', `${nx.id}　${nx.t}`, d ? '' : 'quiet') : '', read = d && !k && novel ? go(`#${b.c}-read`, '可以讀小說了', b.tzh) : '';
     $('#end').innerHTML = `<div class="w"><button type="button" class="ok1" data-do="done" aria-pressed="${d}">${d ? ICON.ok + '讀完了' : '讀完了'}</button>
       <div role="status">${d ? `<p class="cnt">讀完 ${n} / ${b.L.length} 課${novel ? (k ? `，再 ${k} 課就能讀小說` : '，可以讀小說了') : ''}</p><div class="track" aria-hidden="true"><i style="width:${100 * n / b.L.length}%"></i><em style="left:${100 * b.need / b.L.length}%"></em></div>` : ''}</div>
-      ${l.i + 1 === b.need && read ? read + (nx ? go(`#${b.c}-${nx.id}`, '下一課', `${nx.id}　${nx.t}`, 'quiet') : '') : next}${pv ? `<a class="pv" href="#${b.c}-${pv.id}">上一課：${pv.id}　${esc(pv.t)}</a>` : ''}</div>`;
+      ${l.i + 1 === b.need && read ? read + (nx ? go(`#${b.c}-${nx.id}`, '下一課', `${nx.id}　${nx.t}`, 'quiet') : '') : next}${pv ? `<a class="pv" href="#${b.c}-${pv.id}">上一課：${pv.id}　${bd(pv.t)}</a>` : ''}</div>`;
   }
 
   // ---- 小說：現在讀到哪
@@ -611,7 +640,7 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
   let opener = null;
   function sheet(title, inner, tall) {
     if (over.hidden) opener = document.activeElement;
-    over.innerHTML = `<div class="scrim" data-do="shut"></div><section class="sheet${tall ? ' tall' : ''} ${app.classList.contains('nofuri') ? 'nofuri' : ''} ${['ja', 'ko'].find(k => app.classList.contains(k)) || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-hd"><div class="w">${tall ? '<input id="q" type="search" enterkeyhint="search" autocomplete="off">' : `<h2>${esc(title)}</h2>`}<button type="button" data-do="shut" id="shut">關閉</button></div></div><div class="w" id="shb"></div></section>`;
+    over.innerHTML = `<div class="scrim" data-do="shut"></div><section class="sheet${tall ? ' tall' : ''} ${app.classList.contains('nofuri') ? 'nofuri' : ''} ${['ja', 'ko', 'he'].find(k => app.classList.contains(k)) || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-hd"><div class="w">${tall ? '<input id="q" type="search" enterkeyhint="search" autocomplete="off">' : `<h2>${bd(title)}</h2>`}<button type="button" data-do="shut" id="shut">關閉</button></div></div><div class="w" id="shb"></div></section>`;
     if (typeof inner === 'string') $('#shb').innerHTML = inner; else $('#shb').replaceChildren(...inner);
     over.hidden = false; app.inert = true; document.body.classList.add('lock'); ($('#q') || $('#shut')).focus({ preventScroll: true });
   }
@@ -636,13 +665,13 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
       <h3>讀書進度</h3><p>${store ? '存在你的 Claude 帳號裡，手機和電腦看到的一樣，別人看不到。' : '存在這台裝置上。'}</p><p>課文更新到 ${CAT.date}。</p></div>`);
   }
 
-  // ---- 搜尋：課文、小說、用語；不管大小寫和重音符號
-  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase();
+  // ---- 搜尋：課文、小說、用語；不管大小寫、重音符號和希伯來文的母音符號
+  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]/g, '').normalize('NFC').toLowerCase();
   const text = h => h.replace(/<rt>.*?<\/rt>/g, '').replace(/<\/(p|li|h\d|tr|td|th|pre|div)>|<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const clip = (t, q) => {
     let f = ''; const map = []; for (let i = 0; i < t.length; i++) for (const ch of flat(t[i])) { f += ch; map.push(i); }
-    const k = f.indexOf(q); if (k < 0) return esc(t.slice(0, 70)); const a = map[k], z = map[Math.min(map.length - 1, k + q.length - 1)] + 1, s = Math.max(0, a - 16);
-    return (s ? '…' : '') + esc(t.slice(s, a)) + '<mark>' + esc(t.slice(a, z)) + '</mark>' + esc(t.slice(z, z + 60)) + (z + 60 < t.length ? '…' : '');
+    const k = f.indexOf(q); if (k < 0) return bd(t.slice(0, 70)); const a = map[k], z = map[Math.min(map.length - 1, k + q.length - 1)] + 1, s = Math.max(0, a - 16);
+    return (s ? '…' : '') + bd(t.slice(s, a) + '\x01' + t.slice(a, z) + '\x02' + t.slice(z, z + 60)).replace('\x01', '<mark>').replace('\x02', '</mark>') + (z + 60 < t.length ? '…' : '');
   };
   const index = {};
   async function indexOf(b) {
@@ -665,8 +694,8 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
       let x; try { x = await indexOf(b); } catch (e) { out.replaceChildren(failed(run)); return; } if (flat(q.value.trim()) !== f || !out.isConnected) return;
       const has = i => i.f.includes(f), A1 = x.A.filter(i => i.head.includes(f)), A2 = x.A.filter(i => !i.head.includes(f) && has(i)), N = x.N.filter(has), T = x.T.filter(has), more = (n, k) => n > k ? `<p>還有 ${n - k} 筆，多打幾個字會更準。</p>` : '';
       const A = [...A1, ...A2];
-      out.innerHTML = (T.length ? `<h3>文法用語</h3>${T.slice(0, 5).map(i => `<button type="button" data-do="term" data-t="${esc(i.id)}"><b>${esc(i.name)}</b><small>${clip(i.t, f)}</small></button>`).join('')}` : '')
-        + (A.length ? `<h3>課程 ${A.length} 筆</h3>${A.slice(0, 30).map(i => `<a href="#${b.c}-${i.l.id}" data-q="${esc(i.f.includes(f) ? f : '')}"><b>${i.l.id}　${esc(i.l.t)}</b><small>${clip(i.t, f)}</small></a>`).join('')}${more(A.length, 30)}` : '')
+      out.innerHTML = (T.length ? `<h3>文法用語</h3>${T.slice(0, 5).map(i => `<button type="button" data-do="term" data-t="${esc(i.id)}"><b>${bd(i.name)}</b><small>${clip(i.t, f)}</small></button>`).join('')}` : '')
+        + (A.length ? `<h3>課程 ${A.length} 筆</h3>${A.slice(0, 30).map(i => `<a href="#${b.c}-${i.l.id}" data-q="${esc(i.f.includes(f) ? f : '')}"><b>${i.l.id}　${bd(i.l.t)}</b><small>${clip(i.t, f)}</small></a>`).join('')}${more(A.length, 30)}` : '')
         + (N.length ? `<h3>小說 ${N.length} 筆</h3>${N.slice(0, 30).map(i => `<a href="#${b.c}-${i.to}"><b>${i.no}</b><small>${clip(flat(i.own).includes(f) ? i.own : i.t, f)}</small></a>`).join('')}${more(N.length, 30)}` : '')
         || `<p>找不到「${esc(q.value.trim())}」。</p>`;
     };
@@ -778,7 +807,7 @@ ruby rt { font-size: 0.55em; font-weight: 400; color: var(--soft); }
 <script>
 {
   // 密碼 → 解開私鑰 → 解開這一版的內容鑰匙 → 解開書目和課文。這台裝置只記住私鑰，不記密碼
-  const L = {"salt":"h62XDqIfjxBngvLNt03uBw==","iter":600000,"iv":"WFjrjQ2/rdo3Lwhx","wrapped":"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","key":"Zmor/U/6khppMmqgS/qoU56IzF2oolvlf2h2ELP7GOpyArfyTDj8EN/9wImZ2EXlaMw1ShPtD+TyRb6G/daBusASbqxU+rugVjUUPAu9NXAw6puK0t62Hwb/5mbU6CTiDx2uduLtqeh1W9HFKBAVoMBegbWePA9qdY81oHFu8wMDbFEGCbzle8PA++V4UJCC1chSj81ck+Op3Z9pcPn+c6j4zjx9QXY9gtj0gAI/6h+OVEmit2YIeOFnI0yonV2djaHFCLwzMOFSAtP//Yz+YbjrD1s3mHDwjBoiuLZadlQnJd2Hf3vG07cTZX0HcKyY4ZcNJNABk6XxmxoSS85NAfK+veSoURR8n2Kh93X52tK0I1igvE/Rzb6X9KIuqTW+/CEZoMKnAGlNC1EKbNkZteiKgdRjmayoGbYYWrcuUd/u/+GqjajMoO6buk1xBFpENbm671DvFSrfMUl8kYOJxXoP2yXJ/GydSk+x+tD9wayFPYid3/vQ9Hz6b/3+eYVx","files":{"cat":"data/01af5959dd48.bin","cs-novel":"data/db14c5aea5f4.bin","cs":"data/75697ef42a1c.bin","de":"data/c35bdbbd0e07.bin","es-novel":"data/5cadecb34d4e.bin","es":"data/9b625e62b984.bin","fr-novel":"data/117462c02d5b.bin","fr":"data/9cf4d0e920ff.bin","it-novel":"data/54275a6bc956.bin","it":"data/384ea1ea7927.bin","ja-novel":"data/28ae684ba989.bin","ja":"data/7524eb30caad.bin","ko":"data/34970ad51327.bin","la-novel":"data/5d4afec2e5cb.bin","la":"data/310f4f34b54c.bin","ro-novel":"data/d863df981309.bin","ro":"data/49e79ca95b50.bin","ru-novel":"data/661cee0c71b3.bin","ru":"data/c1c5bcaa9b55.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
+  const L = {"salt":"h62XDqIfjxBngvLNt03uBw==","iter":600000,"iv":"WFjrjQ2/rdo3Lwhx","wrapped":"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","key":"qhZ/KUXaOzACwXdtuAjbSCeSCek+dyFneI1aJKKw8soSgsBVtDPRPLDqvyKb4VaY/1PSsiaBItZKmQArSqPiyxohjBmF82ZC91PQIwfvsnk88eAgBgiKBUNYKiZddXZsgaFtCE0BtNfKAEekvQlYeEIZII7zDX0FcKOALoicf0ia6+HbX6GTJsC3qUO6IMyKe5usLwFtSLVWi+IF9O2cCebIWaTA/PqVsq7vn7w1yYihA2D0sEhuKCy/QRCCGjZJTyFQBxezoWi+YaP4pVvfjCmvGsQjHwBTysPTuN1I6uSgB/fne4utYkWUaqKUnK7/ku7BCe/AQbnhad0h9vGRK4ljsEchK6+Ky2tgwWjaWCH5PrutwS/a97Ski2MoQ0jji85ErHrTQV6WEkfbFgnIMY3d/Q+ksELVUWeTLPLTF7GlsNuOsLMJhYa+bx7/ovdasKqmm/bhVZ867jcrne90qLsR9KPnsElLuVPycH4Cb6elQ/yzGwfHnacaD+M21Mez","files":{"cat":"data/573e9f881ea1.bin","cs-novel":"data/e4ae4623b038.bin","cs":"data/d96ca3c37f1a.bin","de":"data/f8c876f4a3ee.bin","es-novel":"data/494982cae0d8.bin","es":"data/1f7eaf0cf1ce.bin","fr-novel":"data/4cd5bdeaca2f.bin","fr":"data/ae1ae341b4a6.bin","he-novel":"data/9dbd11ddbfe3.bin","he":"data/0cbb7e52ddc8.bin","it-novel":"data/4aec3d74e539.bin","it":"data/9981371f6945.bin","ja-novel":"data/5731e545a491.bin","ja":"data/cdef9bd6eccb.bin","ko":"data/693b847a4685.bin","la-novel":"data/8a2071825736.bin","la":"data/0d49cee22513.bin","ro-novel":"data/61ca7b505065.bin","ro":"data/e4c8b7c44ba1.bin","ru-novel":"data/e9250aa1ccbb.bin","ru":"data/3f16a7d3ceb5.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
   const say = t => { $('#pwmsg').textContent = t; };
   const contentKey = async pk => S.importKey('raw', await S.decrypt(OAEP, await S.importKey('pkcs8', pk, OAEP, false, ['decrypt']), un(L.key)), 'AES-GCM', false, ['decrypt']);
   const fromPassword = async pw => {
