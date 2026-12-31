@@ -295,7 +295,8 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
 .spk { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; min-width: 44px; height: 36px; margin: -4px -6px -4px 0; color: var(--link); position: relative; }
 .spk::after { content: ""; position: absolute; inset: -4px 0; } .spk svg { width: 21px; height: 19px; flex: none; }
 .spk.all { gap: 8px; min-height: 44px; padding: 0 14px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; font-weight: 600; } .spk.all::after { content: none; }
-[data-say] { text-decoration: underline dotted 1px; text-underline-offset: 0.25em; cursor: pointer; }
+[data-say] { text-decoration: underline dotted 1px; text-underline-offset: 0.25em; cursor: pointer; } [data-say] code { text-decoration: inherit; }
+.he [data-say][dir="rtl"] { text-underline-offset: 0.45em; }      /* 讓開字母下面的母音 */
 .on-air { background: var(--mark) !important; border-radius: 4px; }
 .hint { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--soft); margin: 0 0 14px; } .hint svg { width: 20px; height: 18px; flex: none; color: var(--link); }
 .toast.say { gap: 6px; padding: 6px; } .toast.say button { min-width: 48px; } .toast.say button[aria-pressed="true"] { background: var(--mark); color: var(--ink); } .toast.say span { padding: 8px 4px 8px 12px; }
@@ -531,9 +532,9 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
       app.innerHTML = `${topBar(b, via ? via.key : '#' + b.c, via ? via.label : b.zh)}
         <header class="lt"><div class="w"><p>Stage ${l.st}　${bd(st ? st[1] : '')}</p><h1>${bd(l.t)}</h1><p>${l.id}，約 ${l.min} 分鐘</p></div></header>
         <main class="w les" id="lb" tabindex="-1"><p class="wait">正在打開…</p></main><section class="end" id="end" hidden></section>`;
-      let body; try { body = (await load(b.c)).find(x => x.id === l.id); } catch (e) { if (my === turn) $('#lb').replaceChildren(failed(() => route(true))); return; }
+      let body, all; try { all = await load(b.c); body = all.find(x => x.id === l.id); } catch (e) { if (my === turn) $('#lb').replaceChildren(failed(() => route(true))); return; }
       if (my !== turn) return;
-      const box = $('#lb'); box.innerHTML = body.html; if (b.c === 'ko') words(box); outside(box); tasks(box, b.c + '-' + l.id); speakable(b, box);
+      const box = $('#lb'); box.innerHTML = body.html; if (b.c === 'ko') words(box); outside(box); tasks(box, b.c + '-' + l.id); speakable(b, box, all);
       ending(b, l); $('#end').hidden = false;
       const y = get('place', {})[b.c];
       if (back) scrollTo(0, spot.get(key) || 0);
@@ -581,7 +582,28 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   // 舊寫法的漢字手機常唸錯，照書上的ふりがな唸；其他漢字交給手機，語調比較自然
   const KANA = new Set('様 訳 筈 為 位 其 此 併 尤 旨 許 了 兎 却々 一寸 如何 方 外 間 側 何 傍 白梅軒 明智 検 途上 殆 先程 妙 云'.split(' '));
   // 拿掉題號、對錯記號和中文夾注；「度（た）く」照括號裡的讀音唸，「必ず（かならず）」只唸一次，填空的空格停一下
-  const tidy = s => s.replace(/^\s*(?:\d+\.\s+|[①-⑳○✗×△□◎]\s*)+/, '').replace(/[\u3400-\u9fff々]+（([\u3041-\u3096]+)）/g, '$1').replace(/（[\u3041-\u3096]+）/g, '').replace(/（\s*）/g, '、').replace(/[（(][^（()）]*[\u3400-\u9fff][^（()）]*[）)]/g, ' ').replace(/[〜～~★☆✓✗❌⭐|│…]/g, ' ').replace(/(^|\s)[-–](?=\S)|[-–](?=\s|$)/g, ' ').replace(/\s*[／/]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  const tidy = (s, c) => clean(OWN[c] ? OWN[c](s) : s);
+  const clean = s => s.replace(/^\s*(?:\d+\.\s+|[①-⑳○✗×△□◎]\s*)+/, '').replace(/[\u3400-\u9fff々]+（([\u3041-\u3096]+)）/g, '$1').replace(/（[\u3041-\u3096]+）/g, '').replace(/（\s*）/g, '、').replace(/[（(][^（()）]*[\u3400-\u9fff][^（()）]*[）)]/g, ' ').replace(/[〜～~★☆✓✗❌⭐|│…]/g, ' ').replace(/(^|\s)[-–](?=\S)|[-–](?=\s|$)/g, ' ').replace(/\s*[／/]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  // 德文、日文以外：出處〈…〉、課號和全形括號的註解、填空、詞性、斜線和破折號都不唸；「aucun(e)」連成一個字
+  const west = s => {
+    s = s.normalize('NFC').replace(/〈[^〉]*〉|（[^（）]*）|\[[^\]]*…[^\]]*\]/g, ' ').replace(/^\s*(?:[✅↔▶⭐]\s*|[a-e]\.\s+)+/, '');
+    if (/[_＿]{2}/.test(s)) s = s.replace(/\([^()]*\)/g, ' ').replace(/[_＿]{2,}/g, ' … ');          // 填空題：空格停一下，括號裡的提示不唸
+    if (/^\s*1\.\s/.test(s)) s = s.replace(/^\s*1\.\s+/, '').replace(/\s+\d\.\s+/g, ', ');                // 一行好幾題
+    if (s.trim().length < 60) s = s.replace(/(\S)\s+\((?:[^()\s]+|[a-z]{1,3}\.[^()]*)\)(?=\s*[.!?]?\s*$)/, '$1');      // l'événement (m.)、Я вижу (кот).
+    for (let i = 0; i < 2; i++) s = s.replace(/([\p{L}\p{M})])\(([\p{L}\p{M}]+)\)/gu, '$1$2');
+    s = s.replace(/\((\p{L})\)(?=\p{L})/gu, '$1').replace(/[[\]［］*]/g, ' ');
+    if (/\p{Lu}{2,}-|-\p{Lu}{2,}/u.test(s)) s = s.replace(/(\p{L})-(?=\p{L})/gu, '$1').toLowerCase();        // al-mo-a-DÓN
+    s = s.replace(/\p{Lu}{5,}/gu, x => x.toLowerCase());                                                    // 全大寫的字有的手機會一個字母一個字母唸
+    return s.replace(/，/g, ',').replace(/；/g, ';').replace(/：/g, ':').replace(/？/g, '?').replace(/！/g, '!').replace(/\s*(?:[—―─]+|…+|[／/·]|[|｜┃])\s*/g, ', ')
+      .replace(/([,.;:!?¡¿«“„"(])\s*,/g, '$1').replace(/\s*,\s*(?=[,.;:!?»”)]|$)/g, '').replace(/^[\s,;:]+/, '').replace(/\s+(?=[,.])/g, '').replace(/,(?=\S)/g, ', ');
+  };
+  const OWN = {
+    es: west, it: west, ro: west, fr: s => west(s.replace(/ PS$/, '')), cs: s => west(s.replace(/\s(?:MA|M|F|N)$/, '')),
+    ru: s => west(s.replaceAll('\u0301', '').replace(/\s(?:MA|M|F|N)$/, '')),        // 重音記號有的手機會跳過、有的會把字切斷，拿掉最穩；ё 留著
+    la: s => west((/^\s*-/.test(s) ? s : s.replace(/, -\p{L}+/gu, '')).replace(/\s[mfn]\.(?:\s*pl\.)?$/, '').normalize('NFD').replace(/[\u0304\u0306]/g, '')),        // 義大利文沒有 ā、ă；「homo, -inis m.」只唸 homo
+    ko: s => west(s.replace(/[（(][\s\u3400-\u9fff\uf900-\ufaff·,]+[）)]/g, '').replace(/^\)|[（(]$/g, '')),       // 백성수(白性洙)를 → 백성수를，助詞不能跟名詞分開
+    he: s => west(s.replace(/^\s*\d\s*[,，\s]\s*(?=[\u05d0-\u05ea])/, '').replace(/[A-Za-zÀ-ÿ'’-]*[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’-]*/g, ' ').replace(/[\u05be-]/g, ' ').replaceAll('\u05c7', '\u05b8'))        // 拿掉拉丁字母的唸法，連字線換成空格
+  };
   const spoken = el => {
     const e = el.cloneNode(true); e.querySelectorAll('sup, i, button').forEach(x => x.remove());
     e.querySelectorAll('ruby').forEach(r => { let t = ''; r.querySelectorAll('rt').forEach(x => { t += x.textContent; x.remove(); }); if (KANA.has(r.textContent.trim())) r.textContent = t; });
@@ -589,22 +611,41 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   };
   // 課文裡哪些是原文：整段都是那個語言，沒有夾中文說明、箭頭和加號
   const foreign = (c, s) => {
-    const t = tidy(s); if (!t || t.length > 900 || /^Stage|[→←↑↓⇒＝=＋+├└×]/.test(t)) return '';
+    const t = tidy(s, c); if (!t || t.length > 900 || /^Stage|[→←↑↓⇒＝=＋+├└×]/.test(t)) return '';
     if (c === 'ja') return /[\u3041-\u30fa]/.test(t) && !/[這們嗎沒說對會還從麼您吧呢讓應該樣]/.test(t) ? t : '';
-    return /[A-Za-zÄÖÜäöüß]{2}/.test(t) && !/[\u3000-\u30ff\u3400-\u9fff]/.test(t) ? t : '';
+    if (c !== 'de' && /[≈≠↔∅□○ⁱ\u3100-\u318f]|[ɑɛʁɥɔʒəʃɲŋ]|\.(?:md|it|com|fr|es)\b|\p{L}_|\b(?:ned|dok|adj|adv|arg|fam)\.|^[A-Z]{2,4}$/u.test(t)) return '';        // 音標、記號、縮寫、檔名、韓文單獨的子音
+    if (c === 'ru' && /[a-z]/i.test(t) || c === 'he' && /^[\u05b0-\u05c7]/.test(t)) return '';
+    return (SCRIPT[c] || /\p{Script=Latin}{2}/u).test(t) && !/[\u3000-\u30ff\u3400-\u9fff]/.test(t) ? t : '';
   };
-  const speakable = (b, box) => {                                                    // 課文：例句後面放喇叭；表格和行內的原文點了就唸
-    if (!b.say || !TTS) return; let n = 0;
-    $$('pre.wrap .seg', box).forEach(e => { if (foreign(b.c, spoken(e))) { e.insertAdjacentHTML('beforeend', spk('seg', '唸這一句')); n++; } });
+  const SCRIPT = { ru: /[а-яё]/i, ko: /[\uac00-\ud7a3]/, he: /[\u05d0-\u05ea]/ };
+  // 希伯來文：沒標母音的字，這一課（再來是整套課程）有標母音的寫法就照那個唸。單字要拼法完全一樣、而且只有一種標法；整句可以差在 ו、י
+  let nikud = new Map(), course = null, pages = [];
+  const bare = s => s.replace(/[\u0591-\u05bd\u05bf-\u05c7]/g, '').replace(/[^\u05d0-\u05ea]+/g, ' ').trim(), loose = s => bare(s).replace(/[וי]/g, '');
+  const learn = box => {
+    const m = new Map(), add = (k, t) => m.set(k, m.has(k) && m.get(k) !== t ? '' : t);
+    for (const e of $$('.ln, code, td, bdi', box)) { const t = tidy(e.textContent, 'he'), k = bare(t); if (!/[\u05b0-\u05bb]/.test(t) || /[\u3400-\u9fff□]|^[\u05b0-\u05c7]/.test(t)) continue; add(k, t); if (k.includes(' ')) add('~' + loose(t), t); }
+    return m;
+  };
+  const find = (m, t) => m.get(bare(t)) || bare(t).includes(' ') && m.get('~' + loose(t));
+  const vowels = t => {
+    if (/[\u05b0-\u05bb]/.test(t)) return t; const here = find(nikud, t); if (here) return here;
+    if (!course) { const d = new DOMParser().parseFromString(pages.map(x => x.html).join(''), 'text/html'); course = learn(d.body); }        // 第一次用到才整理，只做一次
+    return find(course, t) || t;
+  };
+  const speakable = (b, box, all) => {                                                    // 課文：例句後面放喇叭；表格和行內的原文點了就唸
+    if (!b.say || !TTS) return; let n = 0; if (b.c === 'he') { nikud = learn(box); pages = all; }
+    $$('pre.wrap .seg, pre.wrap .ln', box).forEach(e => { if (foreign(b.c, spoken(e))) { e.insertAdjacentHTML('beforeend', spk('seg', '唸這一句')); n++; } });
     $$('td', box).forEach(e => { if (foreign(b.c, spoken(e))) { e.dataset.say = ''; n++; } });
     $$('code', box).forEach(e => { if (!e.closest('pre, a, [data-say]') && foreign(b.c, spoken(e))) { e.dataset.say = ''; n++; } });
-    if (n) box.insertAdjacentHTML('afterbegin', `<p class="hint">${SPK}<span>點喇叭唸整句。下面有虛線的原文，點一下也會唸。</span></p>`);
+    if (n) box.insertAdjacentHTML('afterbegin', `<p class="hint">${SPK}<span>點喇叭唸整句。下面有虛線的原文，點一下也會唸。${b.via ? borrow(b) : ''}</span></p>`);
   };
+  const borrow = b => `手機沒有${b.zh}的聲音，這裡借${b.via}的聲音來唸，接近教會的唸法，跟課程教的古典唸法不同。`;
   const novelSay = (b, box) => {
-    if (!b.say || !TTS) return;
-    $$('.st h4', box).forEach(h => h.insertAdjacentHTML('beforeend', spk('st', '唸這一句')));
+    if (!b.say || !TTS) return; const can = e => pieces(tidy(spoken(e), b.c)).length;
+    if (b.via) box.insertAdjacentHTML('afterbegin', `<p class="hint">${SPK}<span>${borrow(b)}</span></p>`);
+    $$('.st h4', box).forEach(h => can($('[lang]', h)) && (b.c === 'he' ? $('i', h) : h).insertAdjacentHTML(b.c === 'he' ? 'afterend' : 'beforeend', spk('st', '唸這一句')));        // 希伯來文整句靠右，喇叭放在句號碼旁邊
     $$('.pg:not(.rest)', box).forEach(p => { const h = $('h2', p); if (h && $('.s', p)) h.insertAdjacentHTML('afterend', `<button type="button" class="spk all" data-do="say" data-w="pg">${SPK}<span>聽整段</span></button>`); });
-    $$('.rest .text p', box).forEach(p => p.insertAdjacentHTML('beforeend', spk('p', '唸這一段')));
+    $$('.rest .text p', box).forEach(p => can(p) && p.insertAdjacentHTML('beforeend', spk('p', '唸這一段')));
     $$('.voc tbody tr', box).forEach(r => { const c = r.cells[0]; if (c && c.lang) c.dataset.say = ''; });
   };
   // 一口氣太長有些手機會中途停掉，在標點的地方切開
@@ -616,9 +657,12 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
     }
     return out;
   };
-  const voicesOf = b => (TTS ? TTS.getVoices() : []).filter(v => v.lang.toLowerCase().startsWith(b.say.slice(0, 2)) && !/eloquence/i.test(v.voiceURI));
+  const tag = v => v.lang.replace('_', '-').replace(/^iw/i, 'he').toLowerCase();                 // 有些 Android 把希伯來文寫成 iw、用底線
+  const voicesOf = b => (TTS ? TTS.getVoices() : []).filter(v => tag(v).slice(0, 2) === b.say.slice(0, 2) && !/eloquence/i.test(v.voiceURI));
   const good = v => { const s = v.voiceURI + ' ' + v.name; return /premium|高品質|优质/i.test(s) ? 3 : /enhanced|增強|加強|增强/i.test(s) ? 2 : v.default ? 1 : 0; };
-  const voiceOf = b => { const all = voicesOf(b), id = get('voice-' + b.c, ''); return all.find(v => v.voiceURI === id) || all.sort((x, y) => good(y) - good(x))[0] || null; };
+  const best = (b, all) => all.sort((x, y) => (tag(y) === b.say.toLowerCase()) - (tag(x) === b.say.toLowerCase()) || good(y) - good(x));        // 先選同一個地區的（法國，不是加拿大）
+  const region = v => { try { return new Intl.DisplayNames(['zh-Hant'], { type: 'region' }).of(tag(v).split('-').pop().toUpperCase()) + '，'; } catch (e) { return ''; } };
+  const voiceOf = b => { const all = voicesOf(b), id = get('voice-' + b.c, ''); return all.find(v => v.voiceURI === id) || best(b, all)[0] || null; };
   const bar = $('#say'); let play = 0, held = [], last = null, sayT = 0, voiceList = [];
   const dim = () => $$('.on-air').forEach(x => x.classList.remove('on-air'));
   const hush = keep => { play++; clearTimeout(sayT); held = []; if (TTS && (TTS.speaking || TTS.pending)) TTS.cancel(); dim(); if (!keep) { bar.hidden = true; last = null; } };
@@ -627,11 +671,11 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
     bar.innerHTML = msg ? `<span role="alert">${msg}</span>${x}` : `<button type="button" data-do="${state ? 'hold' : 'again'}">${state ? '停' : '再聽一次'}</button><button type="button" data-do="slow" aria-pressed="${slow}">慢速</button>${voicesOf(last.b).length > 1 ? '<button type="button" data-do="voice">換聲音</button>' : ''}${x}`;
     bar.hidden = false;
   };
-  const noVoice = b => `沒有唸出來。先看音量和靜音鍵。還是沒有的話，這台裝置可能沒有${b.zh}的聲音，書架右上角「設定」裡有說明。`;
+  const noVoice = b => `沒有唸出來。先看音量和靜音鍵。還是沒有的話，這台裝置可能沒有${b.via || b.zh}的聲音，書架右上角「設定」裡有說明。`;
   // items：[[要唸的字, 唸的時候要標出來的元素], …]
   function say(b, items) {
     hush(true); const me = play, v = voiceOf(b); last = { b, items }; let started = false;
-    const q = items.flatMap(([t, el]) => pieces(tidy(t)).map(x => [x, el])); if (!q.length) return;
+    const q = items.flatMap(([t, el]) => pieces(tidy(t, b.c)).map(x => [x, el])); if (!q.length) return;
     const fail = () => { if (me === play) { hush(true); draw(false, noVoice(b)); } };
     q.forEach(([t, el], i) => {
       const u = new SpeechSynthesisUtterance(t); u.lang = b.say; if (v) u.voice = v; u.rate = get('slow', false) ? 0.65 : 0.92;
@@ -643,14 +687,18 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   }
   function sayFrom(el) {
     const b = view.b, w = el.dataset.w; if (!b || !b.say || !TTS) return;
-    if (w === 'st') { const s = $('h4 [lang]', el.closest('.st')); say(b, [[spoken(s), s]]); }
-    else if (w === 'pg') say(b, $$('.text .s', el.closest('.pg')).map(s => [spoken(s), s]));
-    else if (w) { const s = el.closest(w === 'p' ? 'p' : '.seg'); say(b, [[spoken(s), s]]); }
-    else { const r = b.c === 'ja' && el.closest('.voc tr'), read = r && r.cells[1] && r.cells[1].lang === 'ja' && r.cells[1].textContent.trim() ? r.cells[1] : el; say(b, [[spoken(read), el]]); }
+    const read = e => b.c === 'he' && view.v === 'lesson' ? vowels(spoken(e)) : spoken(e), said = d => spoken($('.nk', d) || $('h4 [lang]', d));        // 希伯來文小說唸標了母音的那一行
+    if (w === 'st') { const d = el.closest('.st'), s = $('h4 [lang]', d); say(b, [[said(d), s]]); }
+    else if (w === 'pg') {
+      const all = $$('.text .s', el.closest('.pg')).map(s => [b.c === 'he' && sentence(s.dataset.n), s]);        // 兩句合在一起拆的只唸一次
+      say(b, all.filter(([d], i) => !d || !i || d !== all[i - 1][0]).map(([d, s]) => [d ? said(d) : spoken(s), s]));
+    }
+    else if (w) { const s = el.closest(w === 'p' ? 'p' : '.seg, .ln'); say(b, [[read(s), s]]); }
+    else { const r = b.c === 'ja' && el.closest('.voc tr'), from = r && r.cells[1] && r.cells[1].lang === 'ja' && /[\u3041-\u30fa]/.test(r.cells[1].textContent) ? r.cells[1] : el; say(b, [[read(from), el]]); }
   }
   function pickVoice() {
-    const b = last.b, now = voiceOf(b); hush(true); bar.hidden = true; voiceList = voicesOf(b).sort((x, y) => good(y) - good(x));
-    sheet(`${b.zh}的聲音`, `<p>點一下就會換，並用它再唸一次。</p><div class="hits">${voiceList.map((v, i) => `<button type="button" data-do="setvoice" data-i="${i}" aria-pressed="${v === now}"><b>${esc(v.name)}</b><small>${good(v) > 1 ? '比較自然' : '內建'}${v === now ? '，現在用這個' : ''}</small></button>`).join('')}</div>`);
+    const b = last.b, now = voiceOf(b); hush(true); bar.hidden = true; voiceList = best(b, voicesOf(b));
+    sheet(`${b.via || b.zh}的聲音`, `<p>點一下就會換，並用它再唸一次。</p><div class="hits">${voiceList.map((v, i) => `<button type="button" data-do="setvoice" data-i="${i}" aria-pressed="${v === now}"><b>${esc(v.name)}</b><small>${region(v)}${good(v) > 1 ? '比較自然' : '內建'}${v === now ? '，現在用這個' : ''}</small></button>`).join('')}</div>`);
   }
   if (TTS) TTS.getVoices();                                                           // 有些瀏覽器第一次問是空的，先問一次
 
@@ -756,7 +804,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
       : ['用 Safari 打開這一頁，登入 Claude。', '點「分享」（看不到就先點「⋯」），選「加入主畫面」。', '名字下面如果有「網頁 App」的開關，先關掉，再點「加入」。這樣點圖示會直接回到這一頁。'];
     sheet('設定', `<div class="set"><h3>存到手機桌面</h3><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>${WEB ? '' : '<p>打開的時候要有網路。</p>'}
       <h3>字的大小</h3><div class="size"><button type="button" data-do="small" aria-label="字變小">A−</button><p>慢慢讀，讀得懂</p><button type="button" data-do="big" aria-label="字變大">A+</button></div>
-      ${TTS ? `<h3>發音</h3><p>${CAT.books.filter(b => b.say).map(b => b.zh).join('、')}有發音。點喇叭就會唸，用的是這台裝置內建的聲音。</p><p>想要更自然的聲音，或唸不出來：到 iPhone 的「設定」→「輔助使用」，找「朗讀」那一項，在「聲音」裡選語言下載。下載完把這個 app 關掉再打開。</p>` : ''}
+      ${TTS ? `<h3>發音</h3><p>${CAT.books.filter(b => b.say).map(b => b.zh).join('、')}有發音。點喇叭就會唸，用的是這台裝置內建的聲音。</p>${CAT.books.filter(b => b.via).map(b => `<p>${borrow(b)}</p>`).join('')}<p>想要更自然的聲音，或唸不出來：到 iPhone 的「設定」→「輔助使用」，找「朗讀」那一項，在「聲音」裡選語言下載。下載完把這個 app 關掉再打開。</p>` : ''}
       <h3>讀書進度</h3><p>${store ? '存在你的 Claude 帳號裡，手機和電腦看到的一樣，別人看不到。' : '存在這台裝置上。'}</p><p>課文更新到 ${CAT.date}。</p></div>`);
   }
 
@@ -905,7 +953,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
 <script>
 {
   // 密碼 → 解開私鑰 → 解開這一版的內容鑰匙 → 解開書目和課文。這台裝置只記住私鑰，不記密碼
-  const L = {"salt":"h62XDqIfjxBngvLNt03uBw==","iter":600000,"iv":"WFjrjQ2/rdo3Lwhx","wrapped":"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","key":"Gre7FRyLzDvfGv2EcWPTdLGHAMaXN0andSHwzCwYOkF2XjJN4PkmykS6sue57dMLau5ajpQ/u6GAPLk/+4harYN4lpI8F273RYf6eULP9Cg7nYYEtbpbY++HtT2Rs/lgQYufdV4yUwlWSjX0whnpH4bw9t/YC45N09oLQHFw2DKMq/nVqjxn/0d8UUv9qnhivzLeFQ3r2zhmSePE18Z4NKRdq8KlGJiwAPhFHvkI15fcM5EpwXMqwljwvtAh8IumQRjapDuhVpbyNXVsBhVAVCJd2RiWvW7etVpSdOmL4Kc8X3qEff5fOxCQ/Q3xWHvJ9BKGAJfHwoErK0FJ/B+sAjSMlT6jICb3EPLF+FZdsWGnLyPgVFFdSBITRf0T1YpcOv7BOXvtU2cKlrrYDMXsm8l9UIa4iVceJDxN4iBT5pQ3ECKedEmPguuAqs2nPppRY8H8a+OReG/pW+rUzrBhvbR2JyyxPcVBan9nrUXQxVKqJpDws1czqunhob9qVlnG","files":{"cat":"data/8b6828297566.bin","cs-novel":"data/36db37067acf.bin","cs":"data/6f1d8feba74e.bin","de-novel":"data/6d777d955fd0.bin","de":"data/f4349628a5dd.bin","es-novel":"data/f1ec0fb6c616.bin","es":"data/79f9140634b2.bin","fr-novel":"data/f9cd3cb1471c.bin","fr":"data/fe33cafb65ae.bin","he-novel":"data/2dead427046f.bin","he":"data/1110ff3860aa.bin","it-novel":"data/86591ad76adb.bin","it":"data/0d4b11446432.bin","ja-novel":"data/8ddc4e41979b.bin","ja":"data/6045e3275288.bin","ko-novel":"data/9204d8c40815.bin","ko":"data/2fee7250b35a.bin","la-novel":"data/f78e448b65a7.bin","la":"data/cd82514f361d.bin","ro-novel":"data/f1fbcbbec4a7.bin","ro":"data/21d119f4bde8.bin","ru-novel":"data/88d2537aacc4.bin","ru":"data/e75845fef59d.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
+  const L = {"salt":"h62XDqIfjxBngvLNt03uBw==","iter":600000,"iv":"WFjrjQ2/rdo3Lwhx","wrapped":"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","key":"OaZuLoYonzbJ+2OtE8/9p+PPmEl7SYrTUIGimQvH6ue5/DZ0L43tgV+xcuUCXLPwnnuj5gO5TT207jK+Cc1DoQMME4MxQQVqdavsBUaFco0PIFDTz21x+1IMHXryco/Tq2b6aPy6GWTQgq0WZ+gjB28L1SFF6kBNPiDe+HPgrifRwFGX+8rbBo9vsDmBDK1bHOLUAOyqM9woSBWou2cV2qC0wDcrdBOVvWKmP7qb8D7LVGxNTdjq82sfJ3/mRCJJsYeMwkLMCGSNIZ0TYLg5POMdG+bgahcIQkC/ekAGcbYScC11gxAqI0c3ACLqEhvMmonSrz/uM2A00NQ9DxG3RtoF/d4GeI+k2kq8lC9BTOY6LBjTwh2bvddLMIkEj0x7ngtnQ0ReiXWUw/ZX2VCvBWbcETWCFqEHmdLGQ1CKQxnoHxPnwWVtkqjjuu2o5dKyXsCav+HopiJcPnc6S+aUfPQe9dbUA8HIdawtQEVInOsek6KlFlOQv604VxwSwM2V","files":{"cat":"data/8c2d5dd2a6b4.bin","cs-novel":"data/ea490c5c957e.bin","cs":"data/501837177ecb.bin","de-novel":"data/34f03ba1f230.bin","de":"data/2ba0a7b87728.bin","es-novel":"data/a4a464a07b4f.bin","es":"data/fa3f6583b006.bin","fr-novel":"data/6233e960a688.bin","fr":"data/65f8331d1e5f.bin","he-novel":"data/da82b47ef986.bin","he":"data/b55f3d225711.bin","it-novel":"data/c73283afd98a.bin","it":"data/7f8a4c394157.bin","ja-novel":"data/0fd0a68d18f0.bin","ja":"data/c1e936b7e2b4.bin","ko-novel":"data/dc6bc48117fb.bin","ko":"data/810b58f65dc1.bin","la-novel":"data/5c403453d031.bin","la":"data/358dc8ef3e6f.bin","ro-novel":"data/2e9bcaf8b1f9.bin","ro":"data/49f3af109c99.bin","ru-novel":"data/c2f1b56446e5.bin","ru":"data/b722edc62fc8.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
   const say = t => { $('#pwmsg').textContent = t; };
   const contentKey = async pk => S.importKey('raw', await S.decrypt(OAEP, await S.importKey('pkcs8', pk, OAEP, false, ['decrypt']), un(L.key)), 'AES-GCM', false, ['decrypt']);
   const fromPassword = async pw => {
