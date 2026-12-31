@@ -27,6 +27,10 @@
 @font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-romanian.woff2) format("woff2");unicode-range:U+15E-15F,U+162-163,U+218-21B}
 @font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-romanian.woff2) format("woff2");unicode-range:U+102-103,U+218-21B}
 @font-face{font-family:"Frank Ruhl Libre";font-style:normal;font-weight:300 900;font-display:swap;src:url(hebrew.woff2) format("woff2");unicode-range:U+591-5F4,U+25CC}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-vietnamese.woff2) format("woff2");unicode-range:U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+1EA0-1EF9}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:200 900;font-display:swap;src:url(serif-tilde.woff2) format("woff2");unicode-range:U+D5,U+F5}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-vietnamese.woff2) format("woff2");unicode-range:U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+1EA0-1EF9}
+@font-face{font-family:"Oswald";font-style:normal;font-weight:600;font-display:swap;src:url(oswald-tilde.woff2) format("woff2");unicode-range:U+C3,U+D5,U+E3,U+F5}
 </style>
 <style>
 /* 書架和每本書的開頭用那本小說封面的顏色（--c 底色、--on 字色、--e 放在紙上的線）；課文和小說的內頁用原本的淺咖啡色紙。只有一種外觀。 */
@@ -221,7 +225,7 @@ a.ref, a.ls { text-decoration: underline dotted; text-underline-offset: 0.2em; w
 .pg h2 small { font-size: 0.62em; font-weight: 500; color: var(--soft); margin-right: 0.5em; }
 .pg h3 { font-size: 0.85em; color: var(--link); margin: 28px 0 6px; }
 .pg h3.ti { font-size: 1.25em; color: inherit; margin: 6px 0 12px; }
-.nov [lang]:not([lang="ja"]):not([lang="ko"]):not([lang="he"]), .sheet [lang]:not([lang="ja"]):not([lang="ko"]):not([lang="he"]) { font-family: var(--tl); }
+.nov [lang]:not([lang="ja"]):not([lang="ko"]):not([lang="he"]):not([lang="th"]), .sheet [lang]:not([lang="ja"]):not([lang="ko"]):not([lang="he"]):not([lang="th"]) { font-family: var(--tl); }
 .pg p { margin: 8px 0; }
 .text p { margin: 0 0 0.7em; font-size: 1.12em; line-height: 1.95; }
 .s { cursor: pointer; border-radius: 3px; }
@@ -300,6 +304,21 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
 .on-air { background: var(--mark) !important; border-radius: 4px; }
 .hint { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; color: var(--soft); margin: 0 0 14px; } .hint svg { width: 20px; height: 18px; flex: none; color: var(--link); }
 .toast.say { gap: 6px; padding: 6px; } .toast.say button { min-width: 48px; } .toast.say button[aria-pressed="true"] { background: var(--mark); color: var(--ink); } .toast.say span { padding: 8px 4px 8px 12px; }
+
+/* ---- 越南文：字母上下都有符號，行高多留一點 */
+.lesson.vi pre { line-height: 1.85; } .lesson.vi td { line-height: 1.7; } .lesson.vi :not(pre) > code { line-height: 1.5; } .nov.vi .st h4 { line-height: 1.8; }
+.name[lang="vi"] { line-height: 1.3; } .cov .bt[lang="vi"] { line-height: 1.25; }
+
+/* ---- 泰文：母音和聲調符號疊在字母上下，行高要夠；字型用手機內建的 */
+[lang="th"] { font-family: Thonburi, "Noto Sans Thai Looped", "Noto Sans Thai", "Leelawadee UI", sans-serif; word-break: normal; overflow-wrap: break-word; }
+.name[lang="th"] { font-family: Thonburi, "Noto Sans Thai", sans-serif; font-weight: 700; font-size: clamp(32px, 9.4vw, 56px); line-height: 1.5; } .cov .bt[lang="th"] { font-family: Thonburi, "Noto Sans Thai", sans-serif; font-weight: 700; line-height: 1.55; }
+.lesson.th p, .lesson.th li { line-height: 1.95; } .lesson.th pre { line-height: 2; font-size: 1em; } .lesson.th pre code { white-space: pre-wrap; font-size: 1.05em; }
+.th :not(pre) > code[lang="th"] { font-size: 1.08em; line-height: 1.75; }
+.lesson.th td { line-height: 1.75; } td.th { font-size: 1.15em; line-height: 1.85; min-width: 6.2em; } td.py { min-width: 5.6em; }
+.lesson.th table.c4 { font-size: 0.86em; } .lesson.th table.c5, .lesson.th table.c6 { font-size: 0.8em; } .c4 td, .c4 th, .c5 td, .c5 th, .c6 td, .c6 th { padding-left: 3px; padding-right: 5px; } .c4 td, .c5 td, .c6 td { min-width: 0 !important; overflow-wrap: break-word; }
+.th .text p[lang="th"] { font-size: 1.18em; line-height: 2.1; } .th .st h4 { line-height: 1.9; } .th .st li, .sheet.th li { line-height: 1.85; }
+.th p.nk { margin: 0 0 8px; font-size: 1.05em; line-height: 2.05; overflow-wrap: anywhere; } .th .nk i { font-style: normal; color: var(--soft); opacity: 0.55; margin: 0 0.22em; }
+.th .voc td[lang="th"] { font-size: 1.12em; line-height: 1.8; white-space: normal; } .th [data-say][lang="th"] { text-underline-offset: 0.45em; } .th.full [data-do="marks"] { display: none; }
 </style>
 </head>
 <body>
@@ -381,6 +400,18 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
 <symbol id="art-ru" viewBox="0 0 240 240"><g transform="translate(9.6 19) scale(.92)"><path d="M66 22h138v204H66z" fill="#8ea6b3" opacity=".35"/><path d="M50 8h144v206c-24 8-46-6-72 2-26 7-48-6-72 1Z" fill="#fff"/><path d="M188 8h6v206c-10 3-19 3-29 1 12-60 20-140 23-207Z" fill="#c5d5dd"/>
 <path d="M50 28h144v7H50zM50 170h144v7H50zM50 196h144v4H50z" fill="#c8102e"/><path d="M56 182l6 7 6-7M68 182l6 7 6-7M80 182l6 7 6-7M92 182l6 7 6-7M104 182l6 7 6-7M116 182l6 7 6-7M128 182l6 7 6-7M140 182l6 7 6-7M152 182l6 7 6-7M164 182l6 7 6-7M176 182l6 7 6-7" fill="none" stroke="#c8102e" stroke-width="2.6"/><path d="M82.4 45.2l6.2 6.2m0-6.2l-6.2 6.2M91.0 45.2l6.2 6.2m0-6.2l-6.2 6.2M73.8 53.8l6.2 6.2m0-6.2l-6.2 6.2M82.4 53.8l6.2 6.2m0-6.2l-6.2 6.2M91.0 53.8l6.2 6.2m0-6.2l-6.2 6.2M99.6 53.8l6.2 6.2m0-6.2l-6.2 6.2M159.8 53.8l6.2 6.2m0-6.2l-6.2 6.2M82.4 62.4l6.2 6.2m0-6.2l-6.2 6.2M91.0 62.4l6.2 6.2m0-6.2l-6.2 6.2M99.6 62.4l6.2 6.2m0-6.2l-6.2 6.2M151.2 62.4l6.2 6.2m0-6.2l-6.2 6.2M159.8 62.4l6.2 6.2m0-6.2l-6.2 6.2M168.4 62.4l6.2 6.2m0-6.2l-6.2 6.2M65.2 71.0l6.2 6.2m0-6.2l-6.2 6.2M73.8 71.0l6.2 6.2m0-6.2l-6.2 6.2M82.4 71.0l6.2 6.2m0-6.2l-6.2 6.2M91.0 71.0l6.2 6.2m0-6.2l-6.2 6.2M99.6 71.0l6.2 6.2m0-6.2l-6.2 6.2M142.6 71.0l6.2 6.2m0-6.2l-6.2 6.2M151.2 71.0l6.2 6.2m0-6.2l-6.2 6.2M168.4 71.0l6.2 6.2m0-6.2l-6.2 6.2M82.4 79.6l6.2 6.2m0-6.2l-6.2 6.2M91.0 79.6l6.2 6.2m0-6.2l-6.2 6.2M99.6 79.6l6.2 6.2m0-6.2l-6.2 6.2M108.2 79.6l6.2 6.2m0-6.2l-6.2 6.2M142.6 79.6l6.2 6.2m0-6.2l-6.2 6.2M151.2 79.6l6.2 6.2m0-6.2l-6.2 6.2M159.8 79.6l6.2 6.2m0-6.2l-6.2 6.2M168.4 79.6l6.2 6.2m0-6.2l-6.2 6.2M82.4 88.2l6.2 6.2m0-6.2l-6.2 6.2M91.0 88.2l6.2 6.2m0-6.2l-6.2 6.2M99.6 88.2l6.2 6.2m0-6.2l-6.2 6.2M108.2 88.2l6.2 6.2m0-6.2l-6.2 6.2M116.8 88.2l6.2 6.2m0-6.2l-6.2 6.2M125.4 88.2l6.2 6.2m0-6.2l-6.2 6.2M134.0 88.2l6.2 6.2m0-6.2l-6.2 6.2M142.6 88.2l6.2 6.2m0-6.2l-6.2 6.2M151.2 88.2l6.2 6.2m0-6.2l-6.2 6.2M168.4 88.2l6.2 6.2m0-6.2l-6.2 6.2M82.4 96.8l6.2 6.2m0-6.2l-6.2 6.2M91.0 96.8l6.2 6.2m0-6.2l-6.2 6.2M99.6 96.8l6.2 6.2m0-6.2l-6.2 6.2M108.2 96.8l6.2 6.2m0-6.2l-6.2 6.2M116.8 96.8l6.2 6.2m0-6.2l-6.2 6.2M125.4 96.8l6.2 6.2m0-6.2l-6.2 6.2M134.0 96.8l6.2 6.2m0-6.2l-6.2 6.2M142.6 96.8l6.2 6.2m0-6.2l-6.2 6.2M151.2 96.8l6.2 6.2m0-6.2l-6.2 6.2M159.8 96.8l6.2 6.2m0-6.2l-6.2 6.2M91.0 105.4l6.2 6.2m0-6.2l-6.2 6.2M99.6 105.4l6.2 6.2m0-6.2l-6.2 6.2M108.2 105.4l6.2 6.2m0-6.2l-6.2 6.2M116.8 105.4l6.2 6.2m0-6.2l-6.2 6.2M125.4 105.4l6.2 6.2m0-6.2l-6.2 6.2M134.0 105.4l6.2 6.2m0-6.2l-6.2 6.2M142.6 105.4l6.2 6.2m0-6.2l-6.2 6.2M151.2 105.4l6.2 6.2m0-6.2l-6.2 6.2M91.0 114.0l6.2 6.2m0-6.2l-6.2 6.2M99.6 114.0l6.2 6.2m0-6.2l-6.2 6.2M108.2 114.0l6.2 6.2m0-6.2l-6.2 6.2M116.8 114.0l6.2 6.2m0-6.2l-6.2 6.2M125.4 114.0l6.2 6.2m0-6.2l-6.2 6.2M134.0 114.0l6.2 6.2m0-6.2l-6.2 6.2M142.6 114.0l6.2 6.2m0-6.2l-6.2 6.2M99.6 122.6l6.2 6.2m0-6.2l-6.2 6.2M108.2 122.6l6.2 6.2m0-6.2l-6.2 6.2M116.8 122.6l6.2 6.2m0-6.2l-6.2 6.2M125.4 122.6l6.2 6.2m0-6.2l-6.2 6.2M134.0 122.6l6.2 6.2m0-6.2l-6.2 6.2M108.2 131.2l6.2 6.2m0-6.2l-6.2 6.2M125.4 131.2l6.2 6.2m0-6.2l-6.2 6.2M108.2 139.8l6.2 6.2m0-6.2l-6.2 6.2M125.4 139.8l6.2 6.2m0-6.2l-6.2 6.2M99.6 148.4l6.2 6.2m0-6.2l-6.2 6.2M108.2 148.4l6.2 6.2m0-6.2l-6.2 6.2M125.4 148.4l6.2 6.2m0-6.2l-6.2 6.2M134.0 148.4l6.2 6.2m0-6.2l-6.2 6.2" stroke="#c8102e" stroke-width="3.1" stroke-linecap="round"/><path d="M54 216v15M62 212v15M70 212v15M78 216v15M86 212v15M94 212v15M102 216v15M110 212v15M118 212v15M126 216v15M134 212v15M142 212v15M150 216v15M158 212v15M166 212v15M174 216v15M182 212v15M190 212v15" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
 <path d="M30 2h184a7 7 0 0 1 0 14H30a7 7 0 0 1 0-14Z" fill="#6d4427"/><path d="M30 2h184a7 7 0 0 1 6 4H24a7 7 0 0 1 6-4Z" fill="#976440"/></g></symbol>
+<symbol id="art-th" viewBox="0 0 240 240"><path d="M0 0h240v240H0z" fill="#d98a1f"/><circle cx="184" cy="48" r="26" fill="#ffe7a6"/>
+<path d="M0 214V150h22l8-12 8 12h16v-34l12-22 12 22v34h20v-14l24-54 24 54v14h18v-22l14-24 14 24v22h14l10-14 10 14h14v64z" fill="#a85a12"/><path d="M66 94V74M122 82V52M178 104V84" stroke="#a85a12" stroke-width="4" stroke-linecap="round"/>
+<path d="M0 198h240v42H0z" fill="#4a2410"/>
+<path d="M58 118h112v84H58z" fill="#fff4da" transform="rotate(-7 114 160)"/><g transform="rotate(-7 114 160)"><path d="M72 134h60M72 146h84M72 158h76M72 170h50" stroke="#b79a6c" stroke-width="4" stroke-linecap="round"/><path d="M58 118h112v8H58z" fill="#e8d3a6"/><circle cx="150" cy="184" r="12" fill="#b3202c"/><circle cx="150" cy="184" r="6" fill="#8a141f"/></g>
+<circle cx="164" cy="146" r="36" fill="#d8f0ee" opacity=".55"/><circle cx="164" cy="146" r="36" fill="none" stroke="#2a1408" stroke-width="9"/><path d="M146 130a24 24 0 0 1 20-9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m190 173 28 32" stroke="#2a1408" stroke-width="14" stroke-linecap="round"/><path d="m196 180 20 23" stroke="#7a3a16" stroke-width="5" stroke-linecap="round"/></symbol>
+<symbol id="art-vi" viewBox="0 0 240 240"><path d="M0 0h240v240H0z" fill="#eda08f"/><circle cx="58" cy="50" r="24" fill="#fff0d2"/>
+<path d="M0 92h34V74h40v18h22V62h48v30h20V78h44v14h32v96H0z" fill="#c9604f"/><path d="M12 112h16v22H12zM46 96h16v22H46zM108 84h18v24h-18zM176 98h18v22h-18zM216 112h14v22h-14z" fill="#ffd878"/><path d="M46 134h16v20H46zM108 126h18v24h-18zM176 138h18v20h-18z" fill="#9c4437"/>
+<path d="M0 188h240v52H0z" fill="#7d2f28"/><path d="M0 206h240" stroke="#9c4437" stroke-width="4" stroke-dasharray="26 16"/>
+<path d="M84 160 14 150" stroke="#2b1713" stroke-width="7" stroke-linecap="round"/>
+<path d="M98 116c4-32 30-48 64-46 14 1 24 10 26 24l2 24z" fill="#2b1713"/><path d="M112 110c6-18 24-28 48-28" fill="none" stroke="#5a352c" stroke-width="4"/>
+<path d="M82 156h26l10-34h74l-8 44H88z" fill="#1f5a49"/><path d="M118 122h74l-3 14h-75z" fill="#fff0d2"/><path d="M82 156h104l-2 10H88z" fill="#153f33"/>
+<circle cx="146" cy="180" r="36" fill="none" stroke="#2b1713" stroke-width="7"/><path d="M146 144v72M110 180h72M120.500 154.500l51 51M171.500 154.500l-51 51" stroke="#2b1713" stroke-width="3"/><circle cx="146" cy="180" r="7" fill="#ffd878"/></symbol>
 </svg>
 <div id="app"></div>
 <div id="over" hidden></div>
@@ -395,7 +426,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   // 中文裡夾著的希伯來文（從右往左）包成 <bdi>，前後的標點才不會跑位；課文和小說本文在 course-page、reader 就包好了
   const bd = s => esc(s).replace(/\x01?[\u0591-\u05F4](?:[\u0591-\u05F4\x01\x02]|&#3[49];|[ ,.\-–]+(?=\x01?[\u0591-\u05F4]))*/g, m => `<bdi lang="he" dir="rtl">${m}</bdi>`);
-  const own = c => ['ja', 'ko', 'he'].includes(c) ? c : '';                           // 這幾種文字有自己的版面規則
+  const RULES = ['ja', 'ko', 'he', 'vi', 'th'], own = c => RULES.includes(c) ? c : '';                           // 這幾種文字有自己的版面規則
   const root = document.documentElement, app = $('#app'), over = $('#over'), WEB = root.dataset.host === 'web';
   const CAT = JSON.parse($('#cat').textContent), BOOK = new Map(CAT.books.map(b => [b.c, b]));
   for (const b of CAT.books) {
@@ -598,7 +629,9 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
       .replace(/([,.;:!?¡¿«“„"(])\s*,/g, '$1').replace(/\s*,\s*(?=[,.;:!?»”)]|$)/g, '').replace(/^[\s,;:]+/, '').replace(/\s+(?=[,.])/g, '').replace(/,(?=\S)/g, ', ');
   };
   const OWN = {
-    es: west, it: west, ro: west, fr: s => west(s.replace(/ PS$/, '')), cs: s => west(s.replace(/\s(?:MA|M|F|N)$/, '')),
+    es: west, it: west, ro: west, vi: west,
+    th: s => west(s.replace(/\s*[｜|]\s*/g, '').replace(/[＿_]+/g, ' … ')),        // 切詞的直線是課程加的，唸的時候連回去
+    fr: s => west(s.replace(/ PS$/, '')), cs: s => west(s.replace(/\s(?:MA|M|F|N)$/, '')),
     ru: s => west(s.replaceAll('\u0301', '').replace(/\s(?:MA|M|F|N)$/, '')),        // 重音記號有的手機會跳過、有的會把字切斷，拿掉最穩；ё 留著
     la: s => west((/^\s*-/.test(s) ? s : s.replace(/, -\p{L}+/gu, '')).replace(/\s[mfn]\.(?:\s*pl\.)?$/, '').normalize('NFD').replace(/[\u0304\u0306]/g, '')),        // 義大利文沒有 ā、ă；「homo, -inis m.」只唸 homo
     ko: s => west(s.replace(/[（(][\s\u3400-\u9fff\uf900-\ufaff·,]+[）)]/g, '').replace(/^\)|[（(]$/g, '')),       // 백성수(白性洙)를 → 백성수를，助詞不能跟名詞分開
@@ -615,9 +648,10 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
     if (c === 'ja') return /[\u3041-\u30fa]/.test(t) && !/[這們嗎沒說對會還從麼您吧呢讓應該樣]/.test(t) ? t : '';
     if (c !== 'de' && /[≈≠↔∅□○ⁱ\u3100-\u318f]|[ɑɛʁɥɔʒəʃɲŋ]|\.(?:md|it|com|fr|es)\b|\p{L}_|\b(?:ned|dok|adj|adv|arg|fam)\.|^[A-Z]{2,4}$/u.test(t)) return '';        // 音標、記號、縮寫、檔名、韓文單獨的子音
     if (c === 'ru' && /[a-z]/i.test(t) || c === 'he' && /^[\u05b0-\u05c7]/.test(t)) return '';
+    if (c === 'th' && /[a-z]|^[\u0e30-\u0e3a\u0e45-\u0e4e]/i.test(t)) return '';        // 拼音、單獨的母音和聲調符號
     return (SCRIPT[c] || /\p{Script=Latin}{2}/u).test(t) && !/[\u3000-\u30ff\u3400-\u9fff]/.test(t) ? t : '';
   };
-  const SCRIPT = { ru: /[а-яё]/i, ko: /[\uac00-\ud7a3]/, he: /[\u05d0-\u05ea]/ };
+  const SCRIPT = { ru: /[а-яё]/i, ko: /[\uac00-\ud7a3]/, he: /[\u05d0-\u05ea]/, th: /[\u0e01-\u0e2e]/ };
   // 希伯來文：沒標母音的字，這一課（再來是整套課程）有標母音的寫法就照那個唸。單字要拼法完全一樣、而且只有一種標法；整句可以差在 ו、י
   let nikud = new Map(), course = null, pages = [];
   const bare = s => s.replace(/[\u0591-\u05bd\u05bf-\u05c7]/g, '').replace(/[^\u05d0-\u05ea]+/g, ' ').trim(), loose = s => bare(s).replace(/[וי]/g, '');
@@ -652,7 +686,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   const pieces = t => {
     const out = []; if (t.length <= 180) return /[\p{L}\p{N}]/u.test(t) ? [t] : out;
     for (let s of t.match(/[^.!?。！？;；:]+[.!?。！？;；:]*["“”»«」』’]*\s*/g) || [t]) {
-      while (s.length > 180) { const k = Math.max(s.lastIndexOf(', ', 180), s.lastIndexOf('、', 180)) + 1; if (k < 40) break; out.push(s.slice(0, k)); s = s.slice(k); }
+      while (s.length > 180) { const k = Math.max(s.lastIndexOf(', ', 180), s.lastIndexOf('、', 180), /[\u0e01-\u0e2e]/.test(s) ? s.lastIndexOf(' ', 180) : -1) + 1; if (k < 40) break; out.push(s.slice(0, k)); s = s.slice(k); }
       if (/[\p{L}\p{N}]/u.test(s)) out.push(s.trim());
     }
     return out;
@@ -687,7 +721,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   }
   function sayFrom(el) {
     const b = view.b, w = el.dataset.w; if (!b || !b.say || !TTS) return;
-    const read = e => b.c === 'he' && view.v === 'lesson' ? vowels(spoken(e)) : spoken(e), said = d => spoken($('.nk', d) || $('h4 [lang]', d));        // 希伯來文小說唸標了母音的那一行
+    const read = e => b.c === 'he' && view.v === 'lesson' ? vowels(spoken(e)) : spoken(e), said = d => spoken(b.c === 'he' && $('.nk', d) || $('h4 [lang]', d));        // 希伯來文小說唸標了母音的那一行
     if (w === 'st') { const d = el.closest('.st'), s = $('h4 [lang]', d); say(b, [[said(d), s]]); }
     else if (w === 'pg') {
       const all = $$('.text .s', el.closest('.pg')).map(s => [b.c === 'he' && sentence(s.dataset.n), s]);        // 兩句合在一起拆的只唸一次
@@ -782,7 +816,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   let opener = null;
   function sheet(title, inner, tall) {
     if (over.hidden) opener = document.activeElement;
-    over.innerHTML = `<div class="scrim" data-do="shut"></div><section class="sheet${tall ? ' tall' : ''} ${app.classList.contains('nofuri') ? 'nofuri' : ''} ${['ja', 'ko', 'he'].find(k => app.classList.contains(k)) || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-hd"><div class="w">${tall ? '<input id="q" type="search" enterkeyhint="search" autocomplete="off">' : `<h2>${bd(title)}</h2>`}<button type="button" data-do="shut" id="shut">關閉</button></div></div><div class="w" id="shb"></div></section>`;
+    over.innerHTML = `<div class="scrim" data-do="shut"></div><section class="sheet${tall ? ' tall' : ''} ${app.classList.contains('nofuri') ? 'nofuri' : ''} ${RULES.find(k => app.classList.contains(k)) || ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sh-hd"><div class="w">${tall ? '<input id="q" type="search" enterkeyhint="search" autocomplete="off">' : `<h2>${bd(title)}</h2>`}<button type="button" data-do="shut" id="shut">關閉</button></div></div><div class="w" id="shb"></div></section>`;
     if (typeof inner === 'string') $('#shb').innerHTML = inner; else $('#shb').replaceChildren(...inner);
     over.hidden = false; app.inert = true; document.body.classList.add('lock'); ($('#q') || $('#shut')).focus({ preventScroll: true });
   }
@@ -809,7 +843,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
   }
 
   // ---- 搜尋：課文、小說、用語；不管大小寫、重音符號和希伯來文的母音符號
-  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]/g, '').normalize('NFC').toLowerCase();
+  const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05bd\u05bf-\u05c7]/g, '').normalize('NFC').toLowerCase().replace(/đ/g, 'd');
   const text = h => h.replace(/<rt>.*?<\/rt>/g, '').replace(/<\/(p|li|h\d|tr|td|th|pre|div)>|<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   const clip = (t, q) => {
     let f = ''; const map = []; for (let i = 0; i < t.length; i++) for (const ch of flat(t[i])) { f += ch; map.push(i); }
@@ -953,7 +987,7 @@ bdi[lang="he"], code[dir="rtl"] { unicode-bidi: isolate; }
 <script>
 {
   // 密碼 → 解開私鑰 → 解開這一版的內容鑰匙 → 解開書目和課文。這台裝置只記住私鑰，不記密碼
-  const L = {"salt":"h62XDqIfjxBngvLNt03uBw==","iter":600000,"iv":"WFjrjQ2/rdo3Lwhx","wrapped":"qSLhYgrRTFQV6TqIaY3BqmQQN8HK2FHDCQ3xKeMs4W3vO132ukz8914+YWv191a6esCzDEEGHIOiFMmqOj4HohU76yqQKje4rE8YurUnQaA83cIXT67vHKyyezfpF3okdl4ltVlXWujG+vysYNnm+aAfrC3OfbNSmbVYKsYPjKaT1Y9CHCnvF2cCZvCRmXaKPWmTTblQ+/TimfVuJxGCMBgVCSwYc3HZDRKTKfPlquG2iy7fiIqO0+C3IUPQKccWp9awjT6D7VOx4pZ0LAyqKIkorr22+hadXN/Z6y/APAqUks8voLmNqDI7HPA1h6xvIXWGOYBzRtCpY34RO3SHWySmwOUSZyKqiEnVHh+2DWqCHIRT/PsmkiPC0mO37GuO7ANUSDcPuWPqAYhDKvef5hYZ0ct4h3Mm9t9FHrfdUah9SHL65QsBZtJCwAiLT45ryfwMoAMQ7U78Jed4THu8ZMda2Mk+/wtp3FQQRUbOR+CtpvPawDSK5yG0g8yg54ArQ21gFoR2rGdzeOSOBJrZu02ipG46RBSiQtXElxdBGu6qGKFakd0Jo1/ZADwNDTzeuHKJqkS/TefycWRcS4oz+qInFg7zMUBszYMZyku0F/RovrlVxfbUj1vaS9gxSTMhLSkqlJ8IgL9cfcl7NB6ssVVNr1iULyMVmUUth0YiBNSFls7ppd3ZSTrO+Sg+G66+GvvYXWwilCUtjOskVSUuqrmNOHnqYy4FyzHc+3k+qCb1PRFkYRxmgHzhdJsMIVDHg1Y2uOM+7sU/Ee15i9ekYyNUZJe6Y6+Lw4myNumzPPpg0vTvbwRIgtHZ0cDr4APZYFeMUWXsCdE+YLpG80qJcgMFtY4ZeQSIEt1QjfKV98vlUDBOj3oARzSX8KVJJd+8/OZZoUwOudyIjFYvESIoJGu2KcE1Ogc90fQwnFZR8NyAi6RRkuM+oofJCDjw4/OOvtfJHWk9UNyF5BiSWhLCVN4xE3IxtAx8mBMdtYwa5Epi62EHgz18PjQrhvzIskq4SdVI1oywRUbMWsw+FLjAwJwwQDifc5l6ZFBkKb4h0QuPmjkE8eKDOWMUh8jxcvZC8XjvWw3hjzGqTn8ReS+wMy2CXWLPE+GsQUk9lxiHulxaBhw2NFkK0vZUnSAs2J+ax7I3UQq3yyd6Cx1Xjzrd5x/T7Q78GGADVP8RWN0qSgPRRGRC77ivMYBy934ih3rrwbNFdyCcAhKjB58jrwEEYaIOVvSAE5Pz3NKY7fLTlorH7dtcj0ylVY/rEx/rudOoSExbMUKLGjbITtLjrNnBFMIIi/9Vsk9HnMKU7bpxn24LpzFu5psS96VxzqCu6JixRi0jpMWYY+pvhNEj72fzHIyABlDdV82nlJ/twbVApj7z2+2JM/BSln7fkbzgPI5nJFmHpf4mBRGikc6xqPoxb3N9ey5Wzv4YiVDLQGtfzKFUxjhZ0ySwCojU9wJ/UVtVtU6rqEt0IRn/oyuGc11gxCyxe8soitJWqRGhD79Qn3kdCB9VJtWB6DkZ/a6CwczLL2Mn94eUu9q+lXNuxCEtGcbiYNTIv1Uc+oGxh5/o+VK0d+ebE5CekHZTjlfbLfoM+06sR4jNFjAx2B/ia5D7avOC3lFcWLGKAwt55YRJFKXcYOWf2s7pv0aTsCQr5JpOEi/0YvkttKN95XjIb8nMwYy3aUaBdJukTLAKHaMYYSjzxp8Qdo94ViXBvW8Iv7ItcETItLgHD2Ih4Rp7HuiVA7WuNrk/hu0lXfjsp6o64pjZ8ZhN05xTh+84RpjZJ0rIe2nXgyTVHb5Wb3rHlZ0Pmmge1YVIVmFcCNle1j31waUS3JU6Nw4ZkRf7tjJ/qhhiHAdL+OFKoc0hJlpBRrpZMS7Lx4YxjsIfA9Giy/kVWz39h66i54qWvUPCmXwZ171uziasPimzNKvfG54Gke0dJ4VGx646gt1hmKqlx6W24QxLDR/CN0LaJBgvhiRWSxFJIk6404qnJBjTqtAyrf7jbo0RDkaHBGNOJDTLOIccSraTlVodTWk7GdBbnri7rFgSvV3VKrTgl9h3n3A+++cQN3YqMHvG5K1oqYNGx8CQh1nauStORnosrS8th5XZDQkzoKS0xAiCgW79/SmvoY5qTQ9ZI0U5ZUXHEGJfecTiPavINHzO1BPDqUhD1scyNEinBJHKQTwR7Xe7lkUJb/qGcbfJl2iAvBKmJBUgQjf1NPgOTaEpFmdVYOD2XgNsmgpJCCmqswXe06O9lYiKXGC+TOPlkRHiLVCgnoc2B3dqvBlbcdGo7yJ8EvWM45l/ZoVsVFq61ji58y8a3wEreMFBdg8SsDx+2r8F3PRjMbwBPcFMPFKoR1RDGy+plsHpbHoZu5y12g88HaWDWnhKSayCfW8dvObJccKTjjrxZ/nuqaNG","key":"OaZuLoYonzbJ+2OtE8/9p+PPmEl7SYrTUIGimQvH6ue5/DZ0L43tgV+xcuUCXLPwnnuj5gO5TT207jK+Cc1DoQMME4MxQQVqdavsBUaFco0PIFDTz21x+1IMHXryco/Tq2b6aPy6GWTQgq0WZ+gjB28L1SFF6kBNPiDe+HPgrifRwFGX+8rbBo9vsDmBDK1bHOLUAOyqM9woSBWou2cV2qC0wDcrdBOVvWKmP7qb8D7LVGxNTdjq82sfJ3/mRCJJsYeMwkLMCGSNIZ0TYLg5POMdG+bgahcIQkC/ekAGcbYScC11gxAqI0c3ACLqEhvMmonSrz/uM2A00NQ9DxG3RtoF/d4GeI+k2kq8lC9BTOY6LBjTwh2bvddLMIkEj0x7ngtnQ0ReiXWUw/ZX2VCvBWbcETWCFqEHmdLGQ1CKQxnoHxPnwWVtkqjjuu2o5dKyXsCav+HopiJcPnc6S+aUfPQe9dbUA8HIdawtQEVInOsek6KlFlOQv604VxwSwM2V","files":{"cat":"data/8c2d5dd2a6b4.bin","cs-novel":"data/ea490c5c957e.bin","cs":"data/501837177ecb.bin","de-novel":"data/34f03ba1f230.bin","de":"data/2ba0a7b87728.bin","es-novel":"data/a4a464a07b4f.bin","es":"data/fa3f6583b006.bin","fr-novel":"data/6233e960a688.bin","fr":"data/65f8331d1e5f.bin","he-novel":"data/da82b47ef986.bin","he":"data/b55f3d225711.bin","it-novel":"data/c73283afd98a.bin","it":"data/7f8a4c394157.bin","ja-novel":"data/0fd0a68d18f0.bin","ja":"data/c1e936b7e2b4.bin","ko-novel":"data/dc6bc48117fb.bin","ko":"data/810b58f65dc1.bin","la-novel":"data/5c403453d031.bin","la":"data/358dc8ef3e6f.bin","ro-novel":"data/2e9bcaf8b1f9.bin","ro":"data/49f3af109c99.bin","ru-novel":"data/c2f1b56446e5.bin","ru":"data/b722edc62fc8.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
+  const L = {"salt":"h62XDqIfjxBngvLNt03uBw==","iter":600000,"iv":"WFjrjQ2/rdo3Lwhx","wrapped":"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","key":"FLPtAa5SHXUS+UZb/kbxzO+7BMoDm+8aABDXbVcwUlVtJdst3s9hnoNPtop605P2610E4Ebrwwe+o4JqPonZevC/gUkvOTnew+X0fLqoTHayzVPHQUqk2E748pd3BLldRWsKnYit32icIj0AeZ2GLPVIttzGmXzrtNMcYRCGCe8iGqevBT2gpjXHqUD19vunur2qb4ColrqSf+NpFs362XBRuB4bnufgI++2CpiNW0h8fmvq+N+99XodV8tHFcAY04p07iCTJwv805FMd0nykjyrng+JMOqWQOB8IrkL6veZ3leFlYRAOwBMv/xjoFUP893wtIYR6UDhzYkYDTXdTIl8asCoIEf4/bQDAfS/w0xIYP4vMe6eKSGl3l0BZtbQb3YEbwR5JZyF4QeBtOnuqe8Sx7BW3+ohS9ti6gnORNe0aS2PVtX6QAIRLWRV0yT4GAE4D4iAIyANpNuDorLBvDuU0b5B6SIedH7YkVnltG/94o5W8ITJ+HTH6aBqYloD","files":{"cat":"data/7e564100f4bc.bin","cs-novel":"data/a64c84dd126a.bin","cs":"data/0e72c620d451.bin","de-novel":"data/f27857775771.bin","de":"data/a45ad6a3916c.bin","es-novel":"data/4fe1d0e16e7e.bin","es":"data/e1589312fcb3.bin","fr-novel":"data/6c18513a289e.bin","fr":"data/722c5a4b5447.bin","he-novel":"data/12f327a7e931.bin","he":"data/4e5b83e45f22.bin","it-novel":"data/5d49bff392d9.bin","it":"data/acbfd5e2b89a.bin","ja-novel":"data/07ececdb6aa5.bin","ja":"data/5538c7933641.bin","ko-novel":"data/f625b6496acd.bin","ko":"data/839330f64ac0.bin","la-novel":"data/d3bd98a0a2c4.bin","la":"data/760e4c042ede.bin","ro-novel":"data/db9a7e10401c.bin","ro":"data/629fedda2063.bin","ru-novel":"data/9e37f71c3abe.bin","ru":"data/3f29fbcf03d7.bin","th-novel":"data/88ac94b4bb5b.bin","th":"data/c91d0c49ad3c.bin","vi-novel":"data/776e80735ec1.bin","vi":"data/785c6ebd5385.bin"}}, $ = s => document.querySelector(s), un = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), S = crypto.subtle, OAEP = { name: 'RSA-OAEP', hash: 'SHA-256' }, KEEP = 'app-unlock';
   const say = t => { $('#pwmsg').textContent = t; };
   const contentKey = async pk => S.importKey('raw', await S.decrypt(OAEP, await S.importKey('pkcs8', pk, OAEP, false, ['decrypt']), un(L.key)), 'AES-GCM', false, ['decrypt']);
   const fromPassword = async pw => {
